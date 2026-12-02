@@ -1,0 +1,819 @@
+# Cohort CpG analysis
+
+
+- [Use per-sample summaries to build cohort
+  summary](#use-per-sample-summaries-to-build-cohort-summary)
+- [Figure X: Genetic impact on CpGs in 1KGP
+  cohort](#figure-x-genetic-impact-on-cpgs-in-1kgp-cohort)
+- [CpG sharing within the 1KGP
+  cohort](#cpg-sharing-within-the-1kgp-cohort)
+
+> TODO: Need to specify that panel C is the ratio not the abline
+
+## Use per-sample summaries to build cohort summary
+
+Per-sample CpG counts for the 1000 Genomes methylfix run. Homozygous
+creation is classification ignore, genotype hom, hom_created. Rows with
+hom_created and genotype het stay in the heterozygous counts. Homozygous
+destruction comes from the lost-CpG table. Offset is not added on top of
+confounding or non-confounding. Every flag combination must be present
+for every sample.
+
+``` r
+path_nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
+path_outdir <- here("results", "cohort", "tables")
+
+# Summary by sample data
+summary <- read_tsv(
+    here(path_nygc, "1kgp-cpg-summary.tsv"),
+    show_col_types = FALSE
+)
+
+# Grouping by combination of variables (hom_created, classification, denovo etc...)
+# and obtained cohort wide summaries
+observed <- summary |>
+    summarise(
+        n_samples = n_distinct(sample),
+        n_rows = n(),
+        cohort_sum = sum(n),
+        per_sample_median = median(n),
+        .by = all_of(flag_cols)
+    )
+
+# Combine the specification table with the data above so we end up with nice labels
+# and ordering information.
+combinations <- roles |>
+    left_join(observed, by = flag_cols)
+```
+
+Next load in the CpG ‘loss’ file and re-summarise the per-sample
+information. Essentially we use the CpG counts to obtain more nuanced
+information about CpG dynamics by individual.
+
+``` r
+lost <- read_tsv(
+    here(path_nygc, "1kgp-lost-cpg-summary.tsv"),
+    col_types = cols(sample = col_character(), n = col_double()),
+    show_col_types = FALSE
+) |>
+    rename(n_hom_destroyed = n)
+
+# Per-sample metrics (i.e. summarise the summary further)
+sample_metrics <- summary |>
+    summarise(
+        n_tsv = sum(n),
+        n_hom_created = sum(n[hom_created & classification == "ignore" & genotype == "hom"]),
+        n_het_confounding = sum(n[classification == "confounding"]),
+        n_het_nonconfounding = sum(n[classification == "non-confounding"]),
+        n_het_denovo_nonconfounding_quantifiable = sum(n[
+            classification == "non-confounding" & de_novo & !offset_cpg
+        ]),
+        n_offset = sum(n[offset_cpg]),
+        n_offset_nonconfounding = sum(n[classification == "non-confounding" & offset_cpg]), 
+        n_core_strict = sum(n[classification == "ignore"]),
+        n_core_relaxed = sum(n[
+            classification == "ignore" |
+                (classification == "non-confounding" & !offset_cpg)
+        ]),
+        n_ambiguous = sum(n[classification == "ambiguous"]),
+        
+        # New additions
+        n_ref_unquant_annotated = sum(n[
+            !de_novo & (
+                classification %in% c("confounding", "ambiguous") | offset_cpg
+            )
+        ]),
+        n_ref_quant_het = sum(n[
+            classification == "non-confounding" & !de_novo & !offset_cpg
+        ]),
+        .by = sample
+    ) |>
+    left_join(lost, by = "sample") |>
+    mutate(
+        n_kept_hets = n_core_relaxed - n_core_strict,
+        pct_hom_created = 100 * n_hom_created / REF_CPG,
+        pct_hom_destroyed = 100 * n_hom_destroyed / REF_CPG,
+        n_impacted = n_hom_created + n_hom_destroyed +
+            n_het_confounding + n_het_nonconfounding + n_ambiguous,
+        n_unquantifiable = n_hom_destroyed + n_het_confounding +
+            n_ambiguous + n_offset_nonconfounding,
+        n_quantifiable_absent = n_hom_created +
+            n_het_denovo_nonconfounding_quantifiable,
+        pct_impacted = 100 * n_impacted / REF_CPG,
+        pct_unquantifiable = 100 * n_unquantifiable / REF_CPG,
+        pct_quantifiable_absent = 100 * n_quantifiable_absent / REF_CPG,
+        
+        # New addition
+        n_ref_unquantifiable = n_hom_destroyed + n_ref_unquant_annotated,
+    ) |>
+    left_join(meta, by = "sample")
+```
+
+The figure below shows the percentage of CpGs that are impacted by
+genetic variants.
+
+``` r
+fig_impacted <- sample_metrics |>
+    filter_out(superpopulation %in% c("EUR,AFR")) |>
+    mutate(superpopulation = factor(superpopulation, levels = c("All", "AFR", "AMR", "EAS", "EUR", "SAS"))) |>
+    ggplot(aes(x = pct_impacted)) +
+    geom_boxplot(
+        aes(y = "All"),
+        outlier.shape = NA,
+        width = 0.4,
+        alpha = 0.5,
+        fill = "grey80"
+    ) +
+    geom_point(
+        aes(y = superpopulation, fill = superpopulation),
+        position = position_jitter(width = 0.03, height = 0.1, seed = 42),
+        size = 4,
+        alpha = 0.7,
+        shape = 21,
+        colour = "grey20",
+        stroke = 0.2
+    ) +
+    stat_summary(
+        aes(x = pct_impacted, y = superpopulation),
+        fun = median,
+        geom = "point",
+        shape = 21,
+        fill = "white",
+        colour = "black",
+        size = 4,
+        stroke = 0.4
+    ) +
+    stat_summary(
+        aes(
+            x = pct_impacted,
+            y = superpopulation,
+            label = sprintf("%.2f", after_stat(x))
+        ),
+        fun = median,
+        geom = "text",
+        position = position_nudge(y = 0.5),
+        size = 4,
+        colour = "grey20"
+    ) +
+    scale_x_continuous(
+        name = "CpGs impacted (%)",
+        limits = c(3.5, 5)
+    ) +
+    scale_y_discrete(
+        limits = c("All", "AFR", "AMR", "EAS", "EUR", "SAS")
+    ) +
+    guides(
+        fill = guide_legend(
+            nrow = 3,
+            byrow = TRUE,
+            override.aes = list(size = 6, alpha = 1)
+        )
+    ) +
+    scale_fill_manual(values = pal_superpopulation) +
+    theme_classic() +
+    theme(
+        axis.title.y = element_blank(),
+        axis.title.x = element_text(size = 16),
+        axis.text = element_text(size = 14),
+        
+        legend.position = c(0.85, 0.8),
+        legend.title = element_blank(),
+        legend.text = element_text(size = 14)
+    )
+
+saveRDS(object = fig_impacted, file = here("figures", "1kgp", "percent-impacted.rds"))
+ggsave(
+    filename = here("figures", "1kgp", "percent-impacted.pdf"),
+    plot = fig_impacted, 
+    device = "pdf", 
+    width = 8,
+    height = 3, 
+    units = "in", 
+    dpi = 600
+)
+fig_impacted
+```
+
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-4-1.png)
+
+Convert the data to long format.
+
+``` r
+sample_metrics_long <- sample_metrics |>
+    select(sample, superpopulation, all_of(metrics)) |>
+    pivot_longer(all_of(metrics), names_to = "metric", values_to = "value")
+
+population_summary <- bind_rows(
+    sample_metrics_long |>
+        summarise(
+            n_samples = n(),
+            q25 = quantile_named(value, 0.25),
+            median = median(value),
+            q75 = quantile_named(value, 0.75),
+            min = min(value),
+            max = max(value),
+            .by = c(superpopulation, metric)
+        ),
+    sample_metrics_long |>
+        summarise(
+            n_samples = n(),
+            q25 = quantile_named(value, 0.25),
+            median = median(value),
+            q75 = quantile_named(value, 0.75),
+            min = min(value),
+            max = max(value),
+            .by = metric
+        ) |>
+        mutate(superpopulation = "all")
+) |>
+    mutate(
+        superpopulation = factor(superpopulation, levels = pop_order),
+        metric = factor(metric, levels = metrics)
+    ) |>
+    arrange(superpopulation, metric) |>
+    mutate(
+        superpopulation = as.character(superpopulation), 
+        metric = as.character(metric)
+    )
+```
+
+## Figure X: Genetic impact on CpGs in 1KGP cohort
+
+Below we make the facets for the main-text figure.
+
+``` r
+# USED BY FUNCTION 'cohort_median()'. Lazy, but can't be bothered changing right now
+cohort <- population_summary |> filter(superpopulation == "all")
+
+dat <- sample_metrics |>
+    filter(superpopulation %in% pop_levels) |> # drop one individual
+    mutate(superpopulation = factor(superpopulation, levels = pop_levels))
+
+medians_cohort <- sample_metrics |>
+    select(
+        sample,
+        superpopulation,
+        pct_impacted,
+        pct_unquantifiable,
+        pct_quantifiable_absent
+    ) |>
+    summarise(
+        pct_impacted = signif(median(pct_impacted, na.rm = TRUE), 3),
+        pct_unquantifiable = signif(median(pct_unquantifiable, na.rm = TRUE), 3),
+        pct_quantifiable_absent = signif(median(pct_quantifiable_absent, na.rm = TRUE), 3)
+    ) |>
+    pivot_longer(names_to = "measure", values_to = "cohort_median", dplyr::everything())
+```
+
+Extension of the figure above, we show the percentage of impacted CpGs
+alongside unquantifiable CpGs and quantifiable yet absent CpGs (relative
+to hg38).
+
+``` r
+figure_three_cat <- dat |>
+    select(
+        sample,
+        superpopulation,
+        pct_impacted,
+        pct_unquantifiable,
+        pct_quantifiable_absent
+    ) |>
+    pivot_longer(names_to = "measure", values_to = "values", dplyr::starts_with("pct_")) |>
+    left_join(medians_cohort) |>
+    mutate(
+        header = case_when(
+            measure == "pct_impacted" ~ glue::glue("Impacted CpGs"),
+            measure == "pct_unquantifiable" ~ glue::glue("Unquantifiable CpGs"),
+            measure == "pct_quantifiable_absent" ~ glue::glue("Absent quantifiable\nCpGs")
+        ),
+        header = forcats::fct_inorder(header)
+    ) |>
+    ggplot(
+        aes(
+            x = superpopulation, 
+            y = values, 
+            fill = superpopulation
+        )
+    ) +
+    geom_point(
+        position = position_jitter(seed = 42, width = 0.2),
+        size = 4,
+        alpha = 0.7,
+        shape = 21,
+        colour = "grey20",
+        stroke = 0.2
+    ) +
+    stat_summary(
+        fun = median,
+        geom = "point",
+        shape = 21,
+        size = 4,
+        colour = "black",
+        fill = "white",
+        stroke = 0.6
+    ) +
+    geom_hline(
+        aes(yintercept = cohort_median),
+        color = "grey30", 
+        linetype = "dashed",
+        linewidth = 1,
+        alpha = 0.85
+    ) +
+    facet_wrap(vars(header), nrow = 1) +
+    scale_colour_manual(values = pal_superpopulation, guide = "none") +
+    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    scale_y_continuous(
+        limits = c(0, 5),
+        breaks = breaks_pretty(n = 5), 
+        labels = label_number(accuracy = 0.01, drop0trailing = TRUE)
+    ) +
+    labs(
+        y = "Percent of\nreference CpGs\n",
+        x = NULL, 
+        tag = "A"
+    ) +
+    theme_classic() +
+    theme(
+        axis.text = element_text(size = 14),
+        axis.text.x = element_text(angle = 45, hjust = 1, vjust = 1),
+        axis.title = element_text(size = 16),
+        
+        strip.text = element_text(size = 14),
+        strip.background = element_blank(),
+        
+        plot.tag = element_text(face = "bold", size = 14),
+    )
+```
+
+    Joining with `by = join_by(measure)`
+
+``` r
+saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
+ggsave(
+    filename = here("figures", "1kgp", "percent-three_cartegories.pdf"),
+    plot = figure_three_cat, 
+    device = "pdf", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
+figure_three_cat
+```
+
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-7-1.png)
+
+The next figure **explores homozygous variants** and their impact on CpG
+destruction and gain. The x-axis shows the percentage of CpGs destroyed
+per-sample, with the y-axis showing the percentage of gained CpGs.
+
+This checks if the same individuals that are having a lot of CpGs
+destroyed also have a proportional amount created. Points above the
+abline show a net-gain in CpGs, with the opposite true for below the
+line.
+
+``` r
+hom_limits <- range(
+    dat$pct_hom_created,
+    dat$pct_hom_destroyed
+)
+
+figure_pct_hom_destroy_gain <- dat |>
+    ggplot() +
+    geom_abline(
+        slope = 1,
+        intercept = 0,
+        linetype = "dashed",
+        colour = "grey35",
+        linewidth = 0.4
+    ) +
+    geom_point(
+        aes(
+            x = pct_hom_destroyed,
+            y = pct_hom_created,
+            fill = superpopulation
+        ),
+        size = 4,
+        alpha = 0.7,
+        shape = 21,
+        colour = "grey20",
+        stroke = 0.2
+    ) +
+    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    scale_x_continuous(
+        name = "CpGs destroyed (%)",
+        labels = label_number(accuracy = 0.01, drop0trailing = TRUE),
+        limits = c(0.5, 1),
+        breaks = breaks_pretty(n = 6),
+        expand = expansion(mult = 0.01)
+    ) +
+    scale_y_continuous(
+        name = "CpGs created (%)",
+        labels = label_number(accuracy = 0.01, drop0trailing = TRUE),
+        breaks = breaks_pretty(n = 5),
+        limits = c(0.5, 1),
+        expand = expansion(mult = 0.01)
+    ) +
+    labs(tag = "B") +
+    guides(
+        color = guide_legend(
+            nrow = 2, 
+            byrow = TRUE,
+            override.aes = list(size = 5)
+        )
+    ) +
+    theme_classic() +
+    theme(
+        axis.text = element_text(size = 14),
+        axis.title = element_text(size = 16),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.position = "bottom",
+        
+        plot.tag = element_text(face = "bold", size = 14),
+        
+        # panel.grid.major.y = element_line(linetype = "solid", linewidth = 0.1),
+        # panel.grid.major.x = element_line(linetype = "solid", linewidth = 0.1)
+    )
+
+saveRDS(object = figure_pct_hom_destroy_gain, file = here("figures", "1kgp", "pct-hom_destroy_gain.rds"))
+ggsave(
+    filename = here("figures", "1kgp", "pct-hom_destroy_gain.pdf"),
+    plot = figure_pct_hom_destroy_gain, 
+    device = "pdf", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
+figure_pct_hom_destroy_gain
+```
+
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-8-1.png)
+
+Here we calculate the ratio between the number of heterozyous
+confounding and non-confounding CpGs. This enables us to control `slope`
+in the `geom_abline` function. The ratio can be thought of as:
+
+> For every heterozygous CpG methylfix keeps, the cohort has about 10.4
+> heterozygous CpGs that it treats as unusable.
+
+We then plot the number of retained heterozygous CpGs against the number
+of confounding heterozygous CpGs that are masked. Samples (points)
+should fall on the abline. If they deviate one way or the other, then
+they have a ratio of removed / retained heterozygous CpGs that deviates
+from the cohort average.
+
+``` r
+# Ratio between confounding hets and non-confounding hets
+fold <- cohort_median("n_het_confounding") / cohort_median("n_kept_hets")
+
+figure_het_retained_removed <- dat |>
+    ggplot() +
+    geom_abline(
+        slope = fold,
+        intercept = 0,
+        linetype = "dashed",
+        colour = "grey35",
+        linewidth = 0.4
+    ) +
+    geom_point(
+        aes(
+            x = n_kept_hets,
+            y = n_het_confounding,
+            fill = superpopulation
+        ),
+        size = 4,
+        alpha = 0.7,
+        shape = 21,
+        colour = "grey20",
+        stroke = 0.2
+    ) +
+    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    scale_x_continuous(
+        name = "Retained non-conf. CpGs (x10<sup>3</sup>)",
+        limits = c(40e3, 80e3),
+        labels = label_number(scale = 1e-3),
+        breaks = breaks_pretty(n = 5),
+        expand = expansion(mult = 0.05)
+    ) +
+    scale_y_continuous(
+        name = "Removed conf. CpGs (x10<sup>3</sup>)",
+        labels = label_comma(scale = 1e-3),
+        breaks = breaks_pretty(n = 4),
+        expand = expansion(mult = 0.05)
+    ) +
+    labs(tag = "C") +
+    theme_classic() +
+    guides(
+        color = guide_legend(
+            nrow = 2, 
+            byrow = TRUE,
+            override.aes = list(size = 5)
+        )
+    ) +
+    theme(
+        axis.text = element_text(size = 14),
+        axis.title.x = element_markdown(size = 16),
+        axis.title.y = element_markdown(size = 16),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.position = "bottom",
+        
+        plot.tag = element_text(size = 14, face = "bold")
+    )
+
+saveRDS(object = figure_het_retained_removed, file = here("figures", "1kgp", "het-retained-masked-ratio.rds"))
+ggsave(
+    filename = here("figures", "1kgp", "het-retained-masked-ratio.pdf"),
+    plot = figure_het_retained_removed, 
+    device = "pdf", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
+figure_het_retained_removed
+```
+
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-9-1.png)
+
+## CpG sharing within the 1KGP cohort
+
+The figures above show information for each sample. The figures below
+aggregate across all samples and highlight patterns in the CpG content
+at the cohort level.
+
+To do this we’re using the aggregate CpG table built from each 1KGP
+sample’s output files from `methylfix` by `rs-cpgset`. The table is the
+union of all observed CpGs from the cohort.
+
+Rows are CpGs, columns are defined below:
+
+- **count**: How many participants in the cohort have the CpG.
+- **het**: The number of participants that are heterozygous for the CpG
+- **hom**: The number of participants that are homozugous for the CpG
+- Classification columns
+  - **ignore**: CpG exists, but is not impacted by a heterozygote SNP
+  - **confounding**: CpG-SNP genotype is not quantifiable
+  - **non_confounding**: CpG-SNP genotype remains quantifiable
+  - **ambiguous**: Unable to determine if SNPs form CpG or not
+- **hom_created**: How many individuals the CpG was created in via a
+  homozygous SNP
+- **de_novo**: How many individuals carry the de novo CpG
+
+``` r
+label_spectrum <- function(df, column, label) {
+    df |>
+        mutate(count = !!sym(column), .keep = "none") |>
+        filter(count > 0) |>
+        count(count, name = "n_sites") |>
+        mutate(label = label, .before = 1) |>
+        arrange(count)
+}
+
+nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
+out_dir <- here("results", "cohort", "tables")
+
+sites <- vroom::vroom(
+    file.path(nygc, "1kgp_cpgset.tsv.gz"),
+    col_select = c(
+        chrom, start, count, het, hom, ignore, confounding, non_confounding,
+        ambiguous, hom_created, de_novo, offset_cpg
+    ),
+    col_types = cols(
+        chrom = col_character(),
+        .default = col_integer()
+    ),
+    show_col_types = FALSE,
+    num_threads = 4
+)
+
+lost_sites <- vroom::vroom(
+    here(nygc, "1kgp_cpgset_lost.tsv.gz"),
+    col_select = c(chrom, start),
+    col_types = cols(chrom = col_character(), start = col_integer()),
+    show_col_types = FALSE,
+    num_threads = 4
+)
+
+lost <- vroom::vroom(
+    here(nygc, "1kgp_cpgset_lost.tsv.gz"),
+    col_select = count,
+    col_types = cols(count = col_integer()),
+    show_col_types = FALSE,
+    num_threads = 4
+) |>
+    count(count, name = "n_sites") |>
+    arrange(count)
+```
+
+Filter the aggregate table for CpG subsets for plotting.
+
+``` r
+# Created in at least one individual
+created <- sites |>
+    filter(de_novo > 0) |>
+    count(count, name = "n_sites") |>
+    arrange(count)
+
+labels <- bind_rows(
+    label_spectrum(sites, "confounding", "Confounding"),
+    label_spectrum(sites, "non_confounding", "Non-confounding")
+)
+
+# Number of de novo (created) CpGs
+n_created <- sum(created$n_sites)
+n_created_in_every <- created |> filter(count == NIND) |> pull(n_sites)
+```
+
+Next we form the subsets.
+
+``` r
+# Cohort level de novo CpGs where at least one individual is homozygous
+n_hom_created_sites <- sites |> filter(de_novo == count, hom > 0) |> nrow()
+
+# CpGs where at least one individual is confounding
+n_confounding_sites <- sum(sites$confounding > 0) # quicker
+
+# CpGs where at least one individual is non-confounding
+n_non_confounding_sites <- sum(sites$non_confounding > 0)
+
+# CpGs where samples are a mix of confounding/non-confounding
+n_both_labels <- sum(sites$confounding > 0 & sites$non_confounding > 0)
+
+# Shoudln't be any as the dataset was phased
+n_ambiguous_sites <- sum(sites$ambiguous > 0)
+
+# CpGs observed in all participants - hg38 derived AND de novo to the cohort
+n_invariant <- sum(sites$count == NIND)
+
+# Total CpGs where at least one individual lost a CpG
+n_lost <- sum(lost$n_sites)
+
+# Hg38 CpGs where at least one individual has lost the CpG
+n_ref_partial <- sum(sites$de_novo == 0 & sites$count < NIND)
+
+# Hg38 CpGs found in every cohort individual EXCLUDING de novo CpGs shared by
+# the whole cohort
+n_ref_in_every <- n_invariant - n_created_in_every
+```
+
+Lastly, we can build the table
+
+``` r
+totals <- tibble(
+    n_samples = NIND,
+    n_ref_cpgs = REF_CPG,
+    n_invariant = n_invariant,
+    n_ref_in_every = n_ref_in_every,
+    n_created = n_created,
+    n_created_in_every = n_created_in_every,
+    n_lost_sites = n_lost,
+    n_hom_created_sites = n_hom_created_sites,
+    n_confounding_sites = n_confounding_sites,
+    n_non_confounding_sites = n_non_confounding_sites,
+    n_both_labels = n_both_labels,
+    n_ambiguous_sites = n_ambiguous_sites,
+    max_lost_count = max(lost$count)
+)
+```
+
+Finally, we create the linkage table (`tribble`) to join against
+`totals` and `medians`. The totals and medians here represent two
+different measures:
+
+- Medians contains the median value for a range of measures across the
+  cohort
+- The values in totals represent the “union” - in the mathematical
+  sense - of the desired measures
+
+What we’re interested in showing here is how the average sample (median)
+stacks up against the union count of the total dataset. Precisely, we
+can see if median values are similar to the union values or not.
+
+The figure below shows the median sample count (white circle) and the
+number of unique CpGs (union) belonging to each classification (y-axis).
+
+``` r
+medians <- sample_metrics |>
+    summarise(
+        across(
+            c(n_ref_unquantifiable, n_quantifiable_absent, n_ref_quant_het),
+            \(x) median(x)
+        )
+    ) |>
+    pivot_longer(
+        everything(),
+        names_to = "median_metric",
+        values_to = "sample_median"
+    )
+
+unions <- tibble(
+    measure = c(
+        "Unquantifiable\nreference CpGs",
+        "Quantifiable, absent\nfrom the reference",
+        "Quantifiable heterozygous\nreference CpGs"
+    ),
+    cohort_union = c(
+        bind_rows(
+            lost_sites,
+            sites |>
+                filter(
+                    de_novo == 0,
+                    confounding > 0 | ambiguous > 0 | offset_cpg > 0
+                ) |>
+                select(chrom, start)
+        ) |>
+            distinct(chrom, start) |>
+            nrow(),
+        sites |>
+            filter(
+                de_novo == count,
+                hom > 0 | non_confounding > offset_cpg
+            ) |>
+            nrow(),
+        sites |>
+            filter(de_novo == 0, non_confounding > offset_cpg) |>
+            nrow()
+    ),
+    median_metric = c(
+        "n_ref_unquantifiable",
+        "n_quantifiable_absent",
+        "n_ref_quant_het"
+    )
+)
+
+union_df <- unions |>
+    left_join(medians, by = "median_metric") |>
+    mutate(
+        fold_label = sprintf("%.1f-fold", cohort_union / sample_median),
+        measure = factor(measure, levels = rev(measure))
+    )
+
+figure_union <- union_df |>
+    ggplot(aes(y = measure)) +
+    geom_segment(
+        aes(x = sample_median, xend = cohort_union, yend = measure),
+        linewidth = 0.7,
+        colour = "grey65",
+        lineend = "round"
+    ) +
+    geom_text(
+        aes(
+            x = sqrt(sample_median * cohort_union),
+            label = fold_label
+        ),
+        vjust = -0.45,
+        size = 4,
+        colour = "grey15"
+    ) +
+    geom_point(
+        aes(x = sample_median, shape = "Cohort median"),
+        size = 5,
+        fill = "white"
+    ) +
+    geom_point(
+        aes(x = cohort_union, shape = "Cohort union"),
+        size = 5,
+        colour = "black"
+    ) +
+    scale_shape_manual(
+        values = c("Cohort median" = 21, "Cohort union" = 16),
+        breaks = c("Cohort median", "Cohort union"),
+        name = NULL
+    ) +
+    scale_x_log10(
+        name = "Number of CpGs",
+        limits = c(1e4, 5e7),
+        breaks = c(1e4, 1e5, 1e6, 1e7),
+        labels = label_log(),
+        guide = guide_axis_logticks()
+    ) +
+    labs(y = NULL) +
+    guides(shape = guide_legend(override.aes = list(fill = c("white", NA)))) +
+    theme_classic() +
+    theme(
+        axis.text.x = element_text(size = 14),
+        axis.text.y = element_text(size = 14),
+        axis.title = element_text(size = 16),
+        legend.position = c(0.85, 0.2),
+        legend.text = element_text(size = 16)
+    )
+
+saveRDS(object = figure_union, file = here("figures", "1kgp", "diff-median-union.rds"))
+ggsave(
+    filename = here("figures", "1kgp", "diff-median-union.pdf"),
+    plot = figure_union, 
+    device = "pdf", 
+    width = 8,
+    height = 3, 
+    units = "in", 
+    dpi = 600
+)
+figure_union
+```
+
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-14-1.png)

@@ -962,7 +962,7 @@ Therefore, in our test below we'll apply the same.
 ```{r}
 # Paths
 bam <- here("dataset", "analyses", "analysis_1", "a1.bam")
-ref <- here("dataset", "chr20.fa")
+ref <- here("dataset", "chr20.fa.gz")
 
 sim_dir <- here("dataset", "simulated-data", "outdir_chr20")
 out_dir <- here("results", "sim", "tables")

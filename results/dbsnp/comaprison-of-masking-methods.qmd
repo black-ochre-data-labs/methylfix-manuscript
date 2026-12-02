@@ -1,5 +1,5 @@
 ---
-title: "dbSNP vs Methylfix"
+title: "CpG extraction comparison"
 format: 
     gfm:
         output-file: README.md
@@ -331,9 +331,9 @@ figure_keep_drop_mf_dbSNP <- disagreement |>
         legend.position = "none"
     )
 
-saveRDS(figure_keep_drop_mf_dbSNP, "figures/dbSNP/methylfix_keep_dbSNP_drop.rds")
+saveRDS(figure_keep_drop_mf_dbSNP, here("figures", "dbSNP", "methylfix_keep_dbSNP_drop.rds"))
 ggsave(
-    filename = "figures/dbSNP/methylfix_keep_dbSNP_drop.pdf",
+    filename = here("figures", "dbSNP", "methylfix_keep_dbSNP_drop.pdf"),
     plot = figure_keep_drop_mf_dbSNP,
     device = "pdf",
     height = 5,
@@ -422,9 +422,9 @@ figure_pct_hets_masked_dbSNP <- het_metrics |>
         legend.position = "none"
     )
 
-saveRDS(figure_pct_hets_masked_dbSNP, "figures/dbSNP/pct_hets_masked_dbSNP.rds")
+saveRDS(figure_pct_hets_masked_dbSNP, here("figures", "dbSNP", "pct_hets_masked_dbSNP.rds"))
 ggsave(
-    filename = "figures/dbSNP/pct_hets_masked_dbSNP.pdf",
+    filename = here("figures", "dbSNP", "pct_hets_masked_dbSNP.pdf"),
     plot = figure_pct_hets_masked_dbSNP,
     device = "pdf",
     height = 5,

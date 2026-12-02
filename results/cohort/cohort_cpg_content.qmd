@@ -239,9 +239,9 @@ fig_impacted <- sample_metrics |>
         legend.text = element_text(size = 14)
     )
 
-saveRDS(object = fig_impacted, file = "figures/1kgp/percent-impacted.rds")
+saveRDS(object = fig_impacted, file = here("figures", "1kgp", "percent-impacted.rds"))
 ggsave(
-    filename = "figures/1kgp/percent-impacted.pdf",
+    filename = here("figures", "1kgp", "percent-impacted.pdf"),
     plot = fig_impacted, 
     device = "pdf", 
     width = 8,
@@ -399,9 +399,9 @@ figure_three_cat <- dat |>
         plot.tag = element_text(face = "bold", size = 14),
     )
 
-saveRDS(object = figure_three_cat, file = "figures/1kgp/percent-three_cartegories.rds")
+saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
 ggsave(
-    filename = "figures/1kgp/percent-three_cartegories.pdf",
+    filename = here("figures", "1kgp", "percent-three_cartegories.pdf"),
     plot = figure_three_cat, 
     device = "pdf", 
     width = 8,
@@ -485,9 +485,9 @@ figure_pct_hom_destroy_gain <- dat |>
         # panel.grid.major.x = element_line(linetype = "solid", linewidth = 0.1)
     )
 
-saveRDS(object = figure_pct_hom_destroy_gain, file = "figures/1kgp/pct-hom_destroy_gain.rds")
+saveRDS(object = figure_pct_hom_destroy_gain, file = here("figures", "1kgp", "pct-hom_destroy_gain.rds"))
 ggsave(
-    filename = "figures/1kgp/pct-hom_destroy_gain.pdf",
+    filename = here("figures", "1kgp", "pct-hom_destroy_gain.pdf"),
     plot = figure_pct_hom_destroy_gain, 
     device = "pdf", 
     width = 8,
@@ -570,9 +570,9 @@ figure_het_retained_removed <- dat |>
         plot.tag = element_text(size = 14, face = "bold")
     )
 
-saveRDS(object = figure_het_retained_removed, file = "figures/1kgp/het-retained-masked-ratio.rds")
+saveRDS(object = figure_het_retained_removed, file = here("figures", "1kgp", "het-retained-masked-ratio.rds"))
 ggsave(
-    filename = "figures/1kgp/het-retained-masked-ratio.pdf",
+    filename = here("figures", "1kgp", "het-retained-masked-ratio.pdf"),
     plot = figure_het_retained_removed, 
     device = "pdf", 
     width = 8,
@@ -842,9 +842,9 @@ figure_union <- union_df |>
         legend.text = element_text(size = 16)
     )
 
-saveRDS(object = figure_union, file = "figures/1kgp/diff-median-union.rds")
+saveRDS(object = figure_union, file = here("figures", "1kgp", "diff-median-union.rds"))
 ggsave(
-    filename = "figures/1kgp/diff-median-union.pdf",
+    filename = here("figures", "1kgp", "diff-median-union.pdf"),
     plot = figure_union, 
     device = "pdf", 
     width = 8,
