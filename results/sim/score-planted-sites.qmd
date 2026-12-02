@@ -1,0 +1,1410 @@
+---
+title: "Score planed sites"
+format: 
+    gfm:
+        output-file: README.md
+        toc: true
+---
+
+```{r setup}
+#| include: FALSE
+#| warnings: FALSE
+
+suppressPackageStartupMessages({
+    library(tidyverse)
+    library(fs)
+    library(gt)
+    library(here)
+    library(ragg)
+    library(withr)
+    library(patchwork)
+})
+
+status_colours <- c(
+    "0%" = "#F2F2F2",
+    "<15%" = "#FEE8C8",
+    "15-85%" = "#FDBB84",
+    ">85%" = "#E6550D"
+)
+
+role_colours <- c(
+    Methylated = "#0072B2",
+    Unmethylated = "#E69F00",
+    Excluded = "#D55E00"
+)
+
+# Directory paths
+sim_dir <- here("dataset", "simulated-data", "outdir_chr20")
+analyses <- here("dataset", "analyses")
+out_dir <- here("results", "sim", "tables")
+
+# Fixed variables
+control_n <- 30000
+control_seed <- 20260925
+control_window <- 2000
+panel_b <- c("hom_destroy", "het_existing_cf")
+coverage_floors <- c(1, 5, 10)
+
+# Data labels
+class_labels <- tibble(
+    class_id = c(
+        "hom_create", "hom_destroy", "hom_both_create", "hom_both_destroy",
+        "het_existing_nc", "het_existing_cf", "denovo_nc", "denovo_cf",
+        "offset", "phased_nc", "phased_flank", "stagger", "unphased", "ignore"
+    ),
+    class_label = c(
+        "Created", "Destroyed", "Create & destroy (created)", "Create & destroy (destroyed)",
+        
+        "Existing CpG non-confounding", "Existing CpG confounding",
+        "De novo non-confounding", "De novo confounding", "Offset", 
+        
+        "Non-confounding", "Confounding", "Offset", "Ambiguous (unphased)", 
+        
+        "Ignore"
+    ),
+    class_order = seq_along(class_id) - 1L
+)
+
+# Functions
+fn_read_bedgraph <- function(path) {
+    bg <- read_tsv(
+        path,
+        skip = 1,
+        col_names = c("chrom", "start", "end", "beta", "m", "um"),
+        col_types = "ciidii",
+        show_col_types = FALSE
+    ) |>
+        mutate(coverage = m + um, .keep = "unused") |>
+        select(chrom, start, end, beta, coverage)
+    
+    if (anyDuplicated(bg[c("chrom", "start")])) {
+        stop("duplicate CpG starts in ", path)
+    }
+    bg
+}
+
+fn_assign_class <- function(df) {
+    df |>
+        mutate(
+            class_id = case_when(
+                record_type == "snp" ~ "ignore",
+                flavour == "hom_create" ~ "hom_create",
+                flavour == "hom_destroy" ~ "hom_destroy",
+                flavour == "hom_both_create" ~ "hom_both_create",
+                flavour == "hom_both_destroy" ~ "hom_both_destroy",
+                flavour == "offset" ~ "offset",
+                flavour == "nc_opposite" ~ "phased_nc",
+                flavour == "confound_flank" ~ "phased_flank",
+                flavour == "stagger" ~ "stagger",
+                flavour == "ambiguous" ~ "unphased",
+                flavour == "non-confounding" & str_starts(scenario_id, "het_denovo") ~ "denovo_nc",
+                flavour == "non-confounding" & str_starts(scenario_id, "het_existing") ~ "het_existing_nc",
+                flavour == "confounding" & str_starts(scenario_id, "het_denovo") ~ "denovo_cf",
+                flavour == "confounding" & str_starts(scenario_id, "het_existing") ~ "het_existing_cf",
+                TRUE ~ NA_character_
+            )
+        )
+}
+
+# Distance from each start to the nearest position on the same chromosome.
+fn_nearest_snp_distance <- function(cpgs, snps) {
+    positions <- snps |> distinct(chrom, pos0)
+    cpgs |>
+        group_by(chrom) |>
+        group_modify(\(.x, .y) {
+            pos <- sort(unique(positions$pos0[positions$chrom == .y$chrom]))
+            i <- findInterval(.x$start, pos)
+            n <- length(pos)
+            prev <- rep(NA_real_, length(i))
+            nxt <- rep(NA_real_, length(i))
+            has_prev <- i > 0L
+            has_next <- i < n
+            prev[has_prev] <- pos[i[has_prev]]
+            nxt[has_next] <- pos[i[has_next] + 1L]
+            dist <- pmin(abs(.x$start - prev), abs(.x$start - nxt), na.rm = TRUE)
+            dist[is.infinite(dist)] <- NA_real_
+            mutate(.x, dist = dist)
+        }) |>
+        ungroup()
+}
+
+# Score planted CpGs with actual classification
+fn_score_calls <- function(scored, bg, name) {
+    calls <- bg |>
+        select(chrom, start, beta, coverage) |>
+        rename_with(\(col) str_c(col, "_", name), c(beta, coverage))
+    scored |>
+        left_join(calls, by = c("chrom", "start")) |>
+        mutate("{paste0('called_', name)}" := !is.na(.data[[paste0("beta_", name)]]))
+}
+
+# score planted CpGs with 'ignore' classification
+fn_score_ignore <- function(snps, bg) {
+  hits <- snps |>
+    inner_join(
+      bg |> transmute(bg_chrom = chrom, bg_start = start, bg_end = end),
+      by = join_by(chrom == bg_chrom, end > bg_start, start < bg_end)
+    ) |>
+    distinct(scenario_id) |>
+    mutate(hit = TRUE)
+  snps |>
+    left_join(hits, by = "scenario_id") |>
+    mutate(called = replace_na(hit, FALSE)) |>
+    select(-hit)
+}
+
+fn_median_called <- function(x, called) {
+  y <- x[called]
+  if (length(y) == 0) NA_real_ else median(y)
+}
+
+# Custom table formatting for rendering
+fn_gt_md <- function(data, decimals = 2) {
+    stopifnot(is.data.frame(data))
+    
+    nms <- names(data)
+    n <- length(nms)
+    num_cols <- nms[vapply(data, is.numeric, logical(1))]
+    labels <- lapply(nms, function(nm) md(paste0("**", nm, "**")))
+    names(labels) <- nms
+    
+    tbl <- gt(data)
+    tbl <- cols_align(tbl, align = "left", columns = nms[1])
+    if (n > 2) {
+        tbl <- cols_align(tbl, align = "center", columns = nms[2:(n - 1)])
+    }
+    if (n > 1) {
+        tbl <- cols_align(tbl, align = "right", columns = nms[n])
+    }
+    
+    if (length(num_cols) > 0) {
+        tbl <- fmt_number(
+            tbl,
+            columns = num_cols,
+            decimals = decimals,
+            drop_trailing_zeros = TRUE,
+            use_seps = TRUE,
+            sep_mark = ","
+        )
+    }
+    
+    cols_label(tbl, .list = labels)
+}
+```
+
+To test `methylfix`, we planted SNPs that form CpG genotypes that it accounts for.
+Briefly, this was accomplished using the the following pipeline:
+
+1.  Scan hg38 chromosome 20 for candidate loci that can create scenarios handled
+by `methylfix` - e.g. Homozygous create/destroy/create-destroy, Heterozygous
+confounding/non-confounding etc...
+2.  Plant variants, with known "mutations" to form XXX replicates of each type
+3.  Build two haplotypes from the planted SNP VCF
+4.  Simulate reads from each haplotype (`BSBolt`) that contain splanted mutations
+5.  Perform analyses
+
+- Analysis 1: Align simulated data to hg38 (default)
+- Analysis 2: Run methylfix using VCF + chromosome 20 as input and re-quantify.
+
+This document is the code to assess how the standard extract (Analysis 1) 
+compares to running `methylfix` and re-extracting (Analysis 2). During the process
+of identifying candidate loci, the script we wrote also dictates if the resulting 
+CpG should or should not be extracted (i.e. quantified) based on the impact of
+the genetic variant.
+
+> Expectation: Planted sites with `should_quantify = False` should not appear in
+the `methylfix` modified genome. How these same planted sites behave in the
+default analysis will vary.
+
+## Data processing
+
+### Load data
+
+We start with three key datasets
+
+- `bedgraphs`: CpG quantification (`methyldackel`) results for analyses 1 and 2
+- `snps`: Details of the planted SNPs
+- `expected`: Planted sites and the *a priori* CpG classification expectation
+    - This data is derived from the planted `snps` table above
+
+To the `expected` object we add the type of substitution.
+
+**bedGraph table example**
+
+```{r data}
+bedgraphs <- list(
+    a1 = fn_read_bedgraph(file.path(analyses, "analysis_1", "a1_CpG.bedGraph")),
+    a2 = fn_read_bedgraph(file.path(analyses, "analysis_2", "a2_CpG.bedGraph"))
+)
+
+head(bedgraphs$a1) |>
+    fn_gt_md()
+```
+
+**SNP table example**
+
+```{r}
+# Pre-planted SNP table build by simulation scripts
+snps <- read_tsv(
+    here(sim_dir, "scenarios.tsv"),
+    col_types = cols(pos = col_integer(), .default = col_character()),
+    show_col_types = FALSE
+) |>
+    select(scenario_id, chrom, pos, ref, alt)
+
+head(snps) |>
+    fn_gt_md()
+```
+
+**Expected table example**
+
+```{r}
+# CpG contexts resulting from the SNP table above (also built by simulation scripts)
+expected <- read_csv(
+    here(sim_dir, "scenarios-expected-cpgs.csv"),
+    show_col_types = FALSE
+) |>
+    fn_assign_class() |>
+    left_join(
+        snps |> select(scenario_id, pos, ref, alt), 
+        by = "scenario_id"
+    ) |>
+    mutate(
+        substitution = if_else(
+            is.na(ref) | is.na(alt), 
+            NA_character_, 
+            str_c(ref, ">", alt)
+        )
+    )
+
+head(expected) |>
+    fn_gt_md()
+```
+
+
+### Update beta_, coverage_ and call_ status for cpg/ignore scenarios
+
+Next we partition out by planted scenario type - `cpg` and `ignore`.
+
+- `cpg`: The planted SNP intersects/creates/destroys a CpG
+- `ignore`: The planted SNP has no impact on CpG content
+
+> NOTE: 'ignore' here is not the same as 'ignore' in the actual methylfix output
+
+For `cpg`, we add columns **beta_**, **coverage_** and **call_** for both analysis
+1 and analysis 2.
+
+For `ignore` we simply add **called_** (other columns are not applicable).
+
+```{r}
+cpg <- expected |> filter(record_type == "cpg")
+ignore <- expected |> filter(record_type == "snp")
+
+
+# Adding analysis 1/2 columns independently to 'cpg' dataframe
+cpg <- fn_score_calls(cpg, bedgraphs$a1, "a1")
+cpg <- fn_score_calls(cpg, bedgraphs$a2, "a2")
+
+# Called status for 'ignore' SNPs
+ignore_a1 <- fn_score_ignore(ignore, bedgraphs$a1) |>
+  select(scenario_id, called_a1 = called)
+ignore_a2 <- fn_score_ignore(ignore, bedgraphs$a2) |>
+  select(scenario_id, called_a2 = called)
+ignore <- list(ignore, ignore_a1, ignore_a2) |>
+    reduce(left_join) |>
+    mutate(
+        beta_a1 = NA_real_, 
+        coverage_a1 = NA_real_, 
+        beta_a2 = NA_real_, 
+        coverage_a2 = NA_real_
+    )
+
+head(cpg) |>
+    fn_gt_md()
+```
+
+### Score analysis 1 and 2 against 'expected' outcomes
+
+Now we can score the planted scenarios by comparing analysis 1 and 2 results to
+the expected outcomes defined *a priori*. The output is a summary table of counts
+that can be visualised.
+
+```{r}
+scored <- bind_rows(cpg, ignore) |>
+    mutate(
+        mismatch_a1 = (should_quantify == "yes") != called_a1,
+        mismatch_a2 = (should_quantify == "yes") != called_a2
+    )
+
+n_cpg <- sum(scored$record_type == "cpg")
+n_snp <- sum(scored$record_type == "snp")
+
+if (!identical(c(n_cpg, n_snp), c(616L, 50L))) {
+  stop("expected 616 CpG rows and 50 ignore SNPs, got ", n_cpg, ", ", n_snp)
+}
+
+# Add in class names + order metadata columns
+# NOTE: Some redundancy here with 'class_order' and 'class_label' not being used
+# except for ordering... can remove from here and leave below?
+calls <- scored |>
+    left_join(class_labels, by = "class_id") |>
+    select(
+        class_order, class_id, class_label, scenario_id, chrom, start, end,
+        record_type, flavour, should_quantify, substitution,
+        called_a1, called_a2, mismatch_a1, mismatch_a2,
+        beta_a1, coverage_a1, beta_a2, coverage_a2
+    ) |>
+    arrange(class_order, start)
+
+class_summary <- scored |>
+    summarise(
+        n_expect = n_distinct(should_quantify),
+        n_planted = n(),
+        expected_inclusion = if_else(first(should_quantify) == "yes", "called", "absent"),
+        n_called_a1 = sum(called_a1),
+        n_called_a2 = sum(called_a2),
+        n_mismatch_a1 = sum(mismatch_a1),
+        n_mismatch_a2 = sum(mismatch_a2),
+        median_coverage_a1 = fn_median_called(coverage_a1, called_a1),
+        median_coverage_a2 = fn_median_called(coverage_a2, called_a2),
+        median_beta_a1 = fn_median_called(beta_a1, called_a1),
+        median_beta_a2 = fn_median_called(beta_a2, called_a2),
+        .by = class_id
+    )
+
+class_summary <- class_labels |>
+    left_join(class_summary, by = "class_id") |>
+    mutate(n_planted = replace_na(n_planted, 0L)) |>
+    arrange(class_order)
+
+class_summary |>
+    fn_gt_md()
+```
+
+### Summary by SNP-type
+
+Part of what we're interested in is illustrating the impact of destructive/confounding
+SNPs. Here we summarise by genotype the planted SNPs that meet this criteria.
+
+```{r types of subs}
+# types of substitutions
+substitutions <- scored |>
+    filter(class_id %in% panel_b, called_a1) |>
+    summarise(
+        n_called_a1 = n(),
+        n_called_a2 = sum(called_a2),
+        median_beta_a1 = median(beta_a1),
+        median_coverage_a1 = median(coverage_a1),
+        .by = c(class_id, substitution)
+    ) |>
+    left_join(class_labels, by = "class_id") |>
+    arrange(class_order, substitution)
+
+
+# Double check that a2 is 0 for all these scenarios
+n_also_a2 <- sum(substitutions$n_called_a2)
+if (n_also_a2 > 0) {
+  message(
+    "warning: ", n_also_a2,
+    " panel B sites called in Analysis 1 are also called in Analysis 2"
+  )
+}
+
+substitutions |>
+    fn_gt_md()
+```
+
+### Control: Off target Cpgs are unaffected
+
+Lastly, we check that off-target CpGs i.e. those not impacted by the planted SNPs
+are identical between analysis 1 and analysis 2.
+
+To do this we find CpGs in the `methyldackel` output that are shared by both
+analyses. CpGs $\geq$ 2kb away from the planted SNPs are selected. A random 
+subset (seeded) of 30k CpGs are then drawn from the shared CpG data and their
+$\beta$ values are correlated (Pearson). 
+
+> Expectation: Perfect correlation between the two analyses as there should be
+> no offtarget effects.
+
+```{r}
+# Shared CpGs
+both <- inner_join(
+    bedgraphs$a1 |> select(chrom, start, beta_a1 = beta),
+    bedgraphs$a2 |> select(chrom, start, beta_a2 = beta),
+    by = c("chrom", "start")
+)
+
+# Make SNPs 0-based
+planted_pos <- snps |>
+    transmute(chrom, pos0 = pos - 1L)
+
+# Find SNPs that are >2kb away from planted SNPs
+eligible <- fn_nearest_snp_distance(both, planted_pos) |>
+    filter(dist > control_window)
+
+# Draw a subsample (seeded)
+draw <- with_seed(
+    control_seed, 
+    slice_sample(eligible, n = control_n)
+)
+
+control <- tibble(
+  n_sites = nrow(draw),
+  pearson_r = cor(draw$beta_a1, draw$beta_a2),
+  median_abs_delta = median(abs(draw$beta_a1 - draw$beta_a2)),
+  n_disagree = sum(draw$beta_a1 != draw$beta_a2),
+  n_eligible = nrow(eligible),
+  seed = control_seed,
+  window_bp = control_window,
+  chromosome_median_beta_a1 = median(bedgraphs$a1$beta)
+)
+
+control |>
+    fn_gt_md()
+```
+
+## Figures
+
+
+### CpG extract comparison 
+
+Next step is to visualise the scoring results. To do this we build a table that
+shows how many observed CpGs match the expected outcome. 
+
+Here, we expect some scenarios in Analysis 1 to be incorrect when it comes to
+inclusion as that is what we're trying to show - `methylfix` handles the
+scenarios that a default run does not.
+
+```{r visualisation setup}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 300
+gt_class_het <- c("het_existing_nc", "het_existing_cf", "denovo_nc", "denovo_cf", "offset")
+gt_class_phase <- c("phased_nc", "phased_flank", "stagger", "unphased")
+
+inclusion <- class_summary |>
+    mutate(class_label = factor(class_label, levels = unique(class_label))) |>
+    pivot_longer(names_to = "tmp", values_to = "vals", ends_with(c("_a1", "_a2"))) |>
+    select(class_id, class_label, n_planted, tmp, vals) |>
+    filter_out(str_detect(tmp, "median_")) |>
+    mutate(
+        analysis = ifelse(str_detect(tmp, "_a1"), "Default", "Methylfix"),
+        tmp = str_remove(tmp, "_a.$")
+    ) |>
+    pivot_wider(names_from = tmp, values_from = vals) |>
+    mutate(
+        analysis = factor(analysis, levels = c("Default", "Methylfix")),
+        frac = n_mismatch / n_planted,
+        snp_type = case_when(
+            str_detect(class_id, "hom_") ~ "Homozygous SNPs",
+            class_id %in% gt_class_het ~ "Heterozygous SNPs",
+            class_id %in% gt_class_phase ~ "Consec. heterozygous SNPs",
+            .default = "SNPs no impact"
+        ),
+        snp_type = factor(
+            snp_type, 
+            levels = c(
+                "Homozygous SNPs", "Heterozygous SNPs", 
+                "Consec. heterozygous SNPs", "SNPs no impact"
+            )
+        ),
+        status = case_when(
+            frac == 0 ~ "0%",
+            frac < 0.15 ~ "<15%",
+            frac < 0.85 ~ "15-85%",
+            TRUE ~ ">85%"
+        ),
+        status = factor(
+            status,
+            levels = c(
+                "0%",
+                "<15%",
+                "15-85%",
+                ">85%"
+            )
+        ),
+        cell = sprintf("%d / %d", n_called, n_planted),
+        label_colour = if_else(status == ">85%", "white", "black")
+    )
+
+figure_extract_incl <- inclusion |>
+    ggplot(
+        aes(
+            x = analysis, 
+            y = class_label, 
+            fill = status
+        )
+    ) +
+    geom_tile(colour = "white", linewidth = 0.6) +
+    geom_text(
+        aes(
+            label = cell, 
+            colour = label_colour
+        ),
+        size = 4, 
+        show.legend = FALSE
+    ) +
+    facet_wrap(
+        vars(snp_type), 
+        scales = "free_y", 
+        space = "free_y",
+        ncol = 1
+    ) +
+    scale_fill_manual(values = status_colours, drop = FALSE) +
+    scale_colour_identity() +
+    scale_y_discrete(limits = rev) +
+    scale_x_discrete(expand = c(0.52, 0)) +
+    labs(
+        x = NULL,
+        y = NULL,
+        fill = "Sites differing from\nexpected\ninclusion/exclusion (%)"
+    ) +
+    guides(
+        fill = guide_legend(nrow = 1, byrow = TRUE)
+    ) +
+    theme_void() +
+    theme(
+        axis.text.x = element_text(size = 14),
+        axis.text.y = element_text(size = 14, hjust = 1),
+        
+        strip.text = element_text(size = 16),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.position = "bottom"
+    )
+
+saveRDS(figure_extract_incl, here("figures", "extract-comparison", "extract-inclusion-table.rds"))
+ggsave(
+    here("figures", "extract-comparison", "extract-inclusion-table.pdf"),
+    plot = figure_extract_incl,
+    device = "pdf",
+    height = 10,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+figure_extract_incl
+```
+
+### DNAm measurement at non-existant/confounded CpGs
+
+This figure shows the methylation values at CpGs that don't exist in the sample
+(but do exist in the reference), or are heterozygous in the sample and confounded.
+
+```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 300
+panel_b_classes <- c(
+    "Destroyed",
+    "Existing CpG confounding"
+)
+
+sub_levels <- c("C>A", "C>G", "C>T", "G>A", "G>C", "G>T")
+
+points <- calls |>
+    filter(class_label %in% panel_b_classes, called_a1) |>
+    mutate(
+        flavour = ifelse(flavour == "confounding", "Heterozygous", "Homozygous"),
+        class_label = factor(class_label, levels = panel_b_classes),
+        substitution = factor(substitution, levels = sub_levels)
+    )
+
+chrom_median <- control$chromosome_median_beta_a1
+
+figure_meth_at_prob_sites <- points |>
+    ggplot(aes(x = substitution, y = beta_a1, fill = flavour)) +
+    geom_hline(yintercept = chrom_median, linetype = "dashed", colour = "grey35") +
+    geom_point(
+        position = position_jitter(width = 0.12, height = 0, seed = 1),
+        size = 4,
+        alpha = 0.85,
+        shape = 21,
+        stroke = 0.2
+    ) +
+    scale_fill_manual(values = c("Homozygous" = "grey80", "Heterozygous" = "grey35")) +
+    stat_summary(
+        fun.min = mean,
+        fun.max = mean,
+        fun = mean,
+        geom = "errorbar",
+        width = 0.45,
+        linewidth = 0.55,
+        colour = "black"
+    ) +
+    stat_summary(
+        fun.min = median,
+        fun.max = median,
+        fun = median,
+        geom = "errorbar",
+        width = 0.45,
+        linewidth = 0.55,
+        colour = "red"
+    ) +
+    facet_wrap(vars(class_label), scales = "free_x", nrow = 1) +
+    scale_y_continuous(
+        name = "CpG methylation in\nDefault analysis (%)",
+        breaks = seq(0, 100, 25),
+        expand = c(0, 0)
+    ) +
+    coord_cartesian(ylim = c(-4, 104)) +
+    labs(
+        fill = "SNP type",
+        x = "Substitution"
+    ) +
+    theme_classic() +
+    theme(
+        axis.title = element_text(size = 16),
+        axis.text = element_text(size = 14),
+        
+        strip.background = element_blank(),
+        strip.text = element_text(colour = "black"),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        
+        strip.text.x = element_text(size = 16)
+    )
+
+saveRDS(figure_meth_at_prob_sites, here("figures", "extract-comparison", "methylation_at_problem_sites.rds"))
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_problem_sites.rds.pdf"),
+    plot = figure_meth_at_prob_sites,
+    device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+figure_meth_at_prob_sites
+```
+
+### DNAm at valid CpGs
+
+Checking what DNAm looks like at CpGs that should be extracted and measured.
+Expectation is the average methylation is around 50%.
+
+```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 300
+ids_keep <- c(
+    "hom_create",
+    "hom_both_create",
+    "het_existing_nc",
+    "denovo_nc"
+)
+
+labels_keep <- class_labels |>
+    filter(class_id %in% ids_keep) |>
+    pull(class_label)
+
+sub_levels_keep <- c("A>C", "A>G", "T>C", "T>G", "C>A", "C>G", "G>C")
+
+points_ok <- calls |>
+    filter(class_id %in% ids_keep) |>
+    mutate(
+        beta = if_else(class_id == "het_existing_nc", beta_a1, beta_a2),
+        called = if_else(class_id == "het_existing_nc", called_a1, called_a2),
+        flavour = if_else(str_starts(class_id, "hom_"), "Homozygous", "Heterozygous"),
+        class_label = factor(class_label, levels = labels_keep),
+        substitution = factor(substitution, levels = sub_levels_keep)
+    ) |>
+    filter(called)
+
+figure_meth_at_valid_sites <- points_ok |>
+    ggplot(aes(x = substitution, y = beta, fill = flavour)) +
+    geom_hline(
+        yintercept = control$chromosome_median_beta_a1,
+        linetype = "dashed",
+        colour = "grey35"
+    ) +
+    geom_point(
+        position = position_jitter(width = 0.12, height = 0, seed = 1),
+        size = 4,
+        alpha = 0.85,
+        shape = 21,
+        stroke = 0.2
+     ) +
+    scale_fill_manual(values = c("Homozygous" = "grey80", "Heterozygous" = "grey35")) +
+    stat_summary(
+        fun.min = mean,
+        fun.max = mean,
+        fun = mean,
+        geom = "errorbar",
+        width = 0.45,
+        linewidth = 0.55,
+        colour = "black"
+    ) +
+    stat_summary(
+        fun.min = median,
+        fun.max = median,
+        fun = median,
+        geom = "errorbar",
+        width = 0.45,
+        linewidth = 0.55,
+        colour = "red"
+    ) +
+    facet_wrap(vars(class_label), scales = "free_x", nrow = 1, labeller = label_wrap_gen(width = 15)) +
+    scale_y_continuous(
+        name = "CpG methylation (%)",
+        breaks = seq(0, 100, 25),
+        expand = c(0, 0)
+    ) +
+    coord_cartesian(ylim = c(-4, 104)) +
+    labs(fill = "SNP type", x = "Substitution") +
+    theme_classic() +
+    theme(
+        axis.title = element_text(size = 16),
+        axis.text = element_text(size = 14),
+        strip.background = element_blank(),
+        strip.text = element_text(colour = "black", size = 16),
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14)
+    )
+
+saveRDS(figure_meth_at_valid_sites, here("figures", "extract-comparison", "methylation_at_valid_sites.rds"))
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_valid_sites.pdf"),
+    plot = figure_meth_at_valid_sites,
+    device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+figure_meth_at_valid_sites
+```
+
+
+### Impact of coverage-thresholds
+
+Sequencing coverage can dictate if a CpG is called or not. By default, tools like
+`MethylDackel` extract a CpG and report methylation if there is at least one
+informative read.
+
+Below we use three different read coverage thresholds - 1x, 5x and 10x - to illustrate
+what impact read-depth has on extract. The goal here is to illustrate that coverage
+plays little role in our results, and is not directly driving any signal we're
+reporting here.
+
+> NOTE: We shouldn't really expect depth of coverage to have a big impact between
+conditions as the same BAM is used between analyses.
+
+```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 300
+coverage_floor_summary <- calls |>
+    select(
+        class_order, class_id, class_label, should_quantify,
+        coverage_a1, coverage_a2
+    ) |>
+    pivot_longer(
+        starts_with("coverage_"),
+        names_to = "analysis",
+        names_prefix = "coverage_",
+        values_to = "coverage"
+    ) |>
+    expand_grid(coverage_floor = coverage_floors) |>
+    mutate(
+        called = replace_na(coverage >= coverage_floor, FALSE),
+        mismatch = (should_quantify == "yes") != called
+    ) |>
+    summarise(
+        n_planted = n(),
+        expected_inclusion = if_else(
+            first(should_quantify) == "yes", "called", "absent"
+        ),
+        n_called = sum(called),
+        pct_called = 100 * n_called / n_planted,
+        n_mismatch = sum(mismatch),
+        median_coverage_called = fn_median_called(coverage, called),
+        .by = c(class_order, class_id, class_label, analysis, coverage_floor)
+    ) |>
+    arrange(class_order, analysis, coverage_floor)
+
+baseline <- class_summary |> 
+    select(class_id, dplyr::starts_with("n_called_")) |>
+    pivot_longer(
+        names_to = "analysis", 
+        values_to = "n_called_baseline", 
+        names_prefix = "n_called_",
+        cols = dplyr::starts_with("n_called_")
+    ) |>
+    arrange(analysis)
+
+floor_changes <- coverage_floor_summary |>
+    left_join(baseline, by = c("class_id", "analysis")) |>
+    filter(any(n_called != n_called_baseline), .by = c(class_id, analysis)) |>
+    mutate(
+        class_label = factor(class_label, levels = unique(class_summary$class_label)),
+        analysis = factor(
+            analysis,
+            levels = c("a1", "a2"),
+            labels = c("Default", "Methylfix")
+        ),
+        floor_label = factor(
+            paste0("≥ ", coverage_floor),
+            levels = paste0("≥ ", c(1, 5, 10))
+        ),
+        n_removed = n_called_baseline - n_called,
+        cell = sprintf("%d / %d", n_called, n_planted)
+    )
+
+figure_coverage_check <- ggplot(
+    floor_changes,
+    aes(
+        x = floor_label, 
+        y = class_label, 
+        fill = factor(n_removed, levels = 0:max(n_removed))
+    )
+) +
+    geom_tile(colour = "white", linewidth = 0.6) +
+    geom_text(aes(label = cell), size = 4) +
+    facet_wrap(vars(analysis), nrow = 1) +
+    scale_fill_discrete(
+        palette = as.character(paletteer::paletteer_d("ggsci::green_material")),
+        breaks = 0:max(floor_changes$n_removed)
+    ) +
+    scale_y_discrete(limits = rev, drop = TRUE) +
+    scale_x_discrete(expand = expansion(add = 0)) +
+    labs(
+        x = "Minimum coverage",
+        y = NULL,
+        fill = "Calls removed\nfrom any-row result",
+    ) +
+    theme_minimal() +
+    theme(
+        axis.title = element_text(size = 16),
+        axis.text = element_text(size = 14),
+        
+        strip.background = element_blank(),
+        strip.text = element_text(colour = "black", size = 16),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.position = "bottom",
+        
+        panel.grid.major = element_blank(),
+    )
+
+saveRDS(figure_coverage_check, here("figures", "extract-comparison", "coverage_check.rds"))
+ggsave(
+    here("figures", "extract-comparison", "coverage_check.pdf"),
+    plot = figure_coverage_check,
+    device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in", 
+    dpi = 600
+)
+figure_coverage_check
+```
+
+## Evaluation of 'non-confounding' heterozygotes
+
+In our output we have `core_relaxed` CpGs. This subset of CpGs includes heterozygous
+CpGs that *should* still be quantifiable, if only on one haplotype. Here we
+ensure that is the case by comparing an external pileup of reads over `C>G` and
+`C>A` planted SNPs to the pileup reported by `methyldackel`.
+
+> NOTE: We use `MethylDackel` for our CpG extract + quantification. The analysis
+> below is built around `MethylDackel`. How other CpG extract + quantification
+> tools do this needs to be explored. If quantification is handled differently,
+> the findings of below may not apply to all extract tools... TODO.
+
+#### Context
+
+Quantification/extract tools like `MethylDackel` scan the incoming FASTA for CpG
+positions and quantify 5mC at these sites. `MethylDackel extract` counts a base
+only when it's the bisulfite observation for the cytosine in the CpG context.
+
+- Original top (OT) reads at a REF-C: C (methylated) or T (unmethylated)
+- Original bottom (OB) reads at a REF-G: G (methylated) or A (unmethylated)
+
+If a read overlapping the CpG doesn't have one of the bases at the OT/OB position
+listed above, it does not count towards either the numerator (total methylated reads)
+or denominator (total methylated + unmethylated reads).
+
+> NOTE: see https://github.com/dpryan79/MethylDackel/blob/master/common.c
+
+Strand information is obtained by the function `getStrand` in `MethlDackel`. This
+allows us to identify which reads are OT and OB.
+
+- **0x1**: paired
+- **0x2**: proper pair
+- **0x4**: unmapped        
+- **0x8**: mate unmapped 
+- **0x10**: reverse strand
+- **0x40**: read 1
+- **0x80**: read 2
+- **0x100**: secondary
+- **0x400**: duplicate
+- **0x200**: QC fail         
+- **0x800**: supplementary
+
+Resulting in the following:
+
+- OT is read 1 forward (0x40, not 0x10) or read 2 reverse (0x80 and 0x10). 
+- OB is read 1 reverse (0x40 and 0x10) or read 2 forward (0x80, not 0x10).
+
+By default, `MethylDackel` applies the following filters to data: MAPQ >= 10,
+Phred >= 5, ignoreFlags 0xF00 (secondary, QC fail, duplicate, supplementary). 
+`filter_func` in `common.c` also drops singletons, (flag & 0x9) == 0x9, and
+discordant pairs, (flag & 0x3) == 0x1. `minOppositeDepth` is 0, so the variant-fraction
+filter is off. `--mergeContext` adds the two cytosines of a reference CpG.
+
+Therefore, in our test below we'll apply the same.
+
+```{r}
+# Paths
+bam <- here("dataset", "analyses", "analysis_1", "a1.bam")
+ref <- here("dataset", "chr20.fa")
+
+sim_dir <- here("dataset", "simulated-data", "outdir_chr20")
+out_dir <- here("results", "sim", "tables")
+fig_dir <- here("results", "sim", "figures")
+
+dir_create(out_dir, recurse = TRUE)
+dir_create(fig_dir, recurse = TRUE)
+
+# Functions
+
+# getStrand without an XG tag. 0x50 is read 1 (0x40) and reverse (0x10).
+# 0x90 is read 2 (0x80) and reverse. The later read-1 and read-2 tests are
+# the forward mates, because the reverse mates already returned.
+methyl_strand <- function(flag) {
+    case_when(
+        bitwAnd(flag, 0x50) == 0x50 ~ "OB",
+        bitwAnd(flag, 0x40) == 0x40 ~ "OT",
+        bitwAnd(flag, 0x90) == 0x90 ~ "OT",
+        bitwAnd(flag, 0x80) == 0x80 ~ "OB",
+        bitwAnd(flag, 0x10) == 0x10 ~ "OB",
+        TRUE ~ "OT"
+    )
+}
+
+# filter_func: singleton is paired and mate-unmapped; discordant is paired
+# but not properly paired.
+kept_alignment <- function(flag) {
+    bitwAnd(flag, 0x9) != 0x9 & bitwAnd(flag, 0x3) != 0x1
+}
+
+# One reference-strand base per pileup read. Indel markup is skipped.
+parse_bases <- function(bases, ref) {
+    chars <- strsplit(bases, "", fixed = TRUE)[[1]]
+    out <- character()
+    i <- 1L
+    n <- length(chars)
+    while (i <= n) {
+        ch <- chars[[i]]
+        if (ch %in% c(".", ",")) {
+            out <- c(out, ref)
+            i <- i + 1L
+        } else if (ch %in% c("*", "A", "C", "G", "T", "N", "a", "c", "g", "t", "n")) {
+            out <- c(out, if (ch == "*") NA_character_ else toupper(ch))
+            i <- i + 1L
+        } else if (ch %in% c("+", "-")) {
+            i <- i + 1L
+            num <- ""
+            while (i <= n && grepl("[0-9]", chars[[i]])) {
+                num <- paste0(num, chars[[i]])
+                i <- i + 1L
+            }
+            i <- i + as.integer(num)
+        } else if (ch == "^") {
+            i <- i + 2L
+        } else if (ch == "$") {
+            i <- i + 1L
+        } else {
+            stop("unexpected pileup character ", ch)
+        }
+    }
+    out
+}
+
+fn_read_bedgraph_supp <- function(path) {
+    read_tsv(
+        path,
+        skip = 1,
+        col_names = c("chrom", "start", "end", "beta", "m", "um"),
+        col_types = "ciidii",
+        show_col_types = FALSE
+    ) |>
+        select(chrom, start, m, um)
+}
+
+# Adding the excluded alternate to the unmethylated count must break the
+# bedGraph match wherever those reads exist. That is the denominator result.
+# The alternate has to sit on haplotype 2: haplotype 1 still has the CpG.
+fn_check_excluded <- function(rows, alt_n, hap1_n, hap2_n, label) {
+    if (sum(alt_n) == 0) {
+        stop(label, " sites have no excluded alternate on original-top reads")
+    }
+    if (any(hap1_n != 0) || sum(alt_n) != sum(hap2_n)) {
+        stop(label, " alternate reads are not confined to haplotype 2")
+    }
+    covered <- alt_n > 0
+    if (!any(covered)) {
+        stop(label, " has no site with an excluded alternate")
+    }
+    still <- rows$rec_m[covered] == rows$bed_m[covered] &
+        (rows$rec_um[covered] + alt_n[covered]) == rows$bed_um[covered]
+    if (any(still)) {
+        stop("counting the ", label, " alternate as unmethylated still matches the bedGraph")
+    }
+}
+```
+
+First we subset for sites of interest.
+
+```{r}
+# Re-reading in SNPs as we want the 'gt' column later
+snps <- read_tsv(
+    here(sim_dir, "scenarios.tsv"),
+    col_types = cols(pos = col_integer(), .default = col_character()),
+    show_col_types = FALSE
+)
+
+expected <- expected |> filter(record_type == "cpg")
+
+sites <- expected |>
+    inner_join(snps, by = "scenario_id", suffix = c("", "_snp")) |>
+    filter(pos == start + 1L, ref == "C", alt %in% c("A", "G", "T")) |>
+    mutate(
+        group = case_when(
+            str_starts(scenario_id, "het_existing") & alt == "A" & flavour == "non-confounding" ~ "het_ca",
+            str_starts(scenario_id, "het_existing") & alt == "G" & flavour == "non-confounding" ~ "het_cg",
+            str_starts(scenario_id, "het_existing") & alt == "T" & flavour == "confounding" ~ "het_ct",
+            flavour == "hom_destroy" & alt == "T" ~ "hom_ct",
+            TRUE ~ NA_character_
+        )
+    ) |>
+    filter(!is.na(group)) |>
+    mutate(
+        c_pos = pos,
+        g_pos = pos + 1L,
+        group_label = recode(
+            group,
+            het_ca = "Heterozygous C>A",
+            het_cg = "Heterozygous C>G",
+            het_ct = "Heterozygous C>T",
+            hom_ct = "Homozygous C>T"
+        )
+    )
+
+head(sites) |>
+    fn_gt_md()
+```
+
+Check that the number of planted sites matches what we're observing.
+
+```{r}
+# Expected comes from the planted set
+expected_n <- c(het_ca = 25L, het_cg = 25L, het_ct = 13L, hom_ct = 9L)
+observed_n <- sites |> count(group) |> deframe()
+
+if (!identical(as.integer(observed_n[names(expected_n)]), unname(expected_n))) {
+    stop("unexpected site counts: ", paste(names(observed_n), observed_n, collapse = ", "))
+}
+```
+
+Now we get the read pileups. We export the CpG positions (0-based) to BED and
+call `samtools mpileup` to get the read-pileup file. We apply the same filters
+as `MethylDackel` to get a pileup that is equivalent to what the extraction
+program sees.
+
+```{r}
+# CpG positions (0-based)
+positions <- sites |>
+    select(chrom, c_pos, g_pos) |>
+    pivot_longer(c(c_pos, g_pos), values_to = "pos") |>
+    mutate(chrom, start0 = pos - 1L, end0 = pos, .keep = "none") |>
+    distinct()
+bed_path <- here("results", "sim", "ca_denominator_positions.bed")
+write_tsv(positions, bed_path, col_names = FALSE)
+
+# Read pileup (external call to CLI)
+pile_path <- here("results", "sim", "ca_denominator_pileup.txt")
+status <- system2(
+    "samtools",
+    c(
+        "mpileup", "-B", "-q", "10", "-Q", "5",
+        "--excl-flags", "3844",
+        "--no-output-ends", "--no-output-ins", "--no-output-del",
+        "--output-QNAME", "--output-extra", "FLAG",
+        "-f", ref, "-l", bed_path, bam
+    ),
+    stdout = pile_path,
+    stderr = FALSE
+)
+```
+
+Once the pileup file has been created, we read it in and get the reads and their
+bases that overlap the methylated position (C for OT and G for OB).
+
+```{r}
+pile <- read_tsv(
+    pile_path,
+    col_names = c("chrom", "pos", "ref_base", "depth", "bases", "quals", "names", "flags"),
+    col_types = "cicicccc",
+    show_col_types = FALSE
+)
+
+# Building long-form table of reads overlapping each methylated position +
+# adding haplotype source + strand (OT/OB)
+reads <- pile |>
+    mutate(
+        base = map2(bases, ref_base, parse_bases),
+        name = str_split(names, ","),
+        flag = map(str_split(flags, ","), as.integer)
+    ) |>
+    select(chrom, pos, ref_base, base, name, flag) |>
+    unnest(c(base, name, flag)) |>
+    filter(!is.na(base), kept_alignment(flag)) |>
+    mutate(
+        strand = methyl_strand(flag),
+        haplotype = str_extract(name, "^hap[12]")
+    )
+
+head(reads) |>
+    fn_gt_md()
+```
+
+We can now score each read as methylated, unmethylated or exclude.
+
+```{r}
+# A read contributes only on the strand that observes that reference base.
+scored_reads <- reads |>
+    mutate(
+        call = case_when(
+            strand == "OT" & ref_base == "C" & base == "C" ~ "methylated",
+            strand == "OT" & ref_base == "C" & base == "T" ~ "unmethylated",
+            strand == "OB" & ref_base == "G" & base == "G" ~ "methylated",
+            strand == "OB" & ref_base == "G" & base == "A" ~ "unmethylated",
+            TRUE ~ "excluded"
+        )
+    )
+```
+
+Now we compare the pileup that we generated to the output of `MethylDackel`. We
+ran `MethylDackel` with the argument `--mergeContext` meaning both the Watson and
+Crick CpG will be included in the count for each row in the bedGraph file.
+
+```{r}
+# All reads both haplotypes
+merged <- scored_reads |>
+    filter(call != "excluded") |>
+    count(chrom, pos, call, name = "n")
+
+# Join planted sites (stratified by C/G positions) with merged table above.
+# Then count number of reads for each call-type (un)methylated across both
+# C and G positions in the CpG
+both <- sites |>
+    select(scenario_id, chrom, c_pos, g_pos) |>
+    pivot_longer(c(c_pos, g_pos), values_to = "pos") |>
+    left_join(merged, by = c("chrom", "pos")) |>
+    filter(!is.na(call)) |>
+    summarise(n = sum(n), .by = c(scenario_id, call)) |>
+    pivot_wider(names_from = call, values_from = n, values_fill = 0L)
+
+if (!all(c("methylated", "unmethylated") %in% names(both))) {
+    stop("a methylation call is missing from the pileup")
+}
+
+head(both) |>
+    fn_gt_md()
+```
+
+Next we consider OT reads and explore how many reads contain each allele (A, T,
+C and G).
+
+```{r}
+# Just considering the OT reads
+variant_wide <- scored_reads |>
+    filter(strand == "OT", ref_base == "C") |>
+    count(chrom, pos, base, haplotype, name = "n") |>
+    inner_join(
+        sites |> select(scenario_id, chrom, c_pos), 
+        by = c("chrom", "pos" = "c_pos")
+    ) |>
+    summarise(n = sum(n), .by = c(scenario_id, base, haplotype)) |>
+    complete(
+        scenario_id,
+        base = c("A", "C", "G", "T"),
+        haplotype = c("hap1", "hap2"),
+        fill = list(n = 0L)
+    )
+
+# Using complete above to pad out each allele, we can now count how many reads
+# had each observed genotype at the C-allele of the CpG.
+ot_totals <- variant_wide |>
+    summarise(n = sum(n), .by = c(scenario_id, base)) |>
+    pivot_wider(names_from = base, values_from = n, names_prefix = "ot_", values_fill = 0L)
+
+head(ot_totals) |>
+    fn_gt_md()
+```
+
+From the OT-subset data, we now filter for *only* A- and G-containing reads.
+In this context, we don't expect them to count towards any methylation/total read
+counts as they are not representative of methylation/unmethylation.
+
+By the nature of our planting script, existing CpGs exist on haplotype 1, meaning
+all A and G reads should originate from haplotype 2.
+
+```{r}
+ot_alt_hap <- variant_wide |>
+    filter(base %in% c("A", "G")) |>
+    mutate(hap_col = paste0("ot_", tolower(base), "_", haplotype)) |>
+    select(scenario_id, hap_col, n) |>
+    pivot_wider(names_from = hap_col, values_from = n, values_fill = 0L)
+
+head(ot_alt_hap) |>
+    fn_gt_md()
+```
+
+Now we can re-load the bedGraph files from `MethylDackel` and join all the information
+together.
+
+```{r}
+# Reload bedGraph files
+a1 <- fn_read_bedgraph_supp(here("dataset", "analyses", "analysis_1", "a1_CpG.bedGraph"))
+a2 <- fn_read_bedgraph_supp(here("dataset", "analyses", "analysis_2", "a2_CpG.bedGraph"))
+
+site_table <- sites |>
+    select(scenario_id, chrom, start, c_pos, ref, alt, gt, group, group_label) |>
+    left_join(both, by = "scenario_id") |>
+    left_join(ot_totals, by = "scenario_id") |>
+    left_join(ot_alt_hap, by = "scenario_id") |>
+    left_join(a1, by = c("chrom", "start")) |>
+    left_join(a2 |> transmute(chrom, start, in_a2 = TRUE), by = c("chrom", "start")) |>
+    rename(bed_m = m, bed_um = um) |>
+    mutate(
+        called_a2 = replace_na(in_a2, FALSE),
+        rec_m = replace_na(methylated, 0L),
+        rec_um = replace_na(unmethylated, 0L),
+        bed_m = replace_na(bed_m, 0L),
+        bed_um = replace_na(bed_um, 0L),
+        match = rec_m == bed_m & rec_um == bed_um,
+        across(c(starts_with("ot_"), starts_with("ot_a_"), starts_with("ot_g_")), \(x) replace_na(x, 0L))
+    ) |>
+    select(
+        scenario_id, chrom, start, c_pos, ref, alt, gt, group, group_label,
+        rec_m, rec_um, bed_m, bed_um, match, called_a2,
+        ot_a = ot_A, ot_c = ot_C, ot_g = ot_G, ot_t = ot_T,
+        ot_a_hap1, ot_a_hap2, ot_g_hap1, ot_g_hap2
+    )
+
+if (!all(site_table$match)) {
+    bad <- site_table |> filter(!match) |> select(scenario_id, rec_m, rec_um, bed_m, bed_um)
+    print(bad)
+    stop("reconstructed counts do not match the Analysis 1 bedGraph")
+}
+
+head(site_table) |>
+    fn_gt_md()
+```
+
+Below is a summary by variant type.
+
+```{r}
+summary <- site_table |>
+    summarise(
+        n_sites = n(),
+        n_match = sum(match),
+        n_called_a1 = sum(bed_m + bed_um > 0),
+        n_called_a2 = sum(called_a2),
+        n_with_excluded_alt = sum(if_else(group == "het_cg", ot_g, ot_a) > 0),
+        ot_a = sum(ot_a),
+        ot_c = sum(ot_c),
+        ot_g = sum(ot_g),
+        ot_t = sum(ot_t),
+        ot_alt_hap2 = sum(if_else(group == "het_cg", ot_g_hap2, ot_a_hap2)),
+        .by = c(group, group_label)
+    )
+
+# This script writes the four denominator artifacts:
+# - ca_denominator_positions.bed  cytosines sent to mpileup
+# - ca_denominator_pileup.txt     samtools mpileup of the Analysis 1 BAM
+# - ca_denominator_sites.tsv      one row per planted site
+# - ca_denominator_summary.tsv    one row per substitution class
+# write_tsv(site_table, file.path(out_dir, "ca_denominator_sites.tsv"))
+# write_tsv(summary, file.path(out_dir, "ca_denominator_summary.tsv"))
+
+summary |>
+    fn_gt_md()
+```
+
+Now we visualise the results.
+
+```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 300
+
+# checks
+ca <- site_table |> filter(group == "het_ca")
+fn_check_excluded(ca, ca$ot_a, ca$ot_a_hap1, ca$ot_a_hap2, "heterozygous C>A")
+
+cg <- site_table |> filter(group == "het_cg")
+fn_check_excluded(cg, cg$ot_g, cg$ot_g_hap1, cg$ot_g_hap2, "heterozygous C>G")
+
+figure_het_check <- site_table |> 
+    filter(group %in% c("het_ca", "het_cg", "het_ct")) |>
+    select(scenario_id, c_pos, group_label, ot_c, ot_t, ot_a, ot_g) |>
+    mutate(excluded = ot_a + ot_g) |>
+    select(scenario_id, c_pos, group_label, Methylated = ot_c, Unmethylated = ot_t, Excluded = excluded) |>
+    pivot_longer(c(Methylated, Unmethylated, Excluded), names_to = "state", values_to = "n") |>
+    mutate(
+        state = factor(state, levels = c("Methylated", "Unmethylated", "Excluded")),
+        scenario_id = reorder(scenario_id, c_pos)
+    ) |>
+    ggplot(aes(y = scenario_id, x = n, fill = state)) +
+    geom_col(width = 0.85, show.legend = TRUE) +
+    facet_grid(
+        rows = vars(group_label), 
+        scales = "free_y", 
+        space = "free_y",
+        labeller = label_wrap_gen(width = 15)
+    ) +
+    scale_fill_manual(
+        values = role_colours, 
+        name = "Original-top read at the variant C",
+        drop = FALSE
+    ) +
+    scale_x_continuous(
+        name = "Reads", 
+        expand = expansion(mult = c(0, 0.04))
+    ) +
+    labs(y = NULL) +
+    theme_classic() +
+    theme(
+        axis.title = element_text(size = 16),
+        axis.text.y = element_text(size = 10),
+        axis.text.x = element_text(size = 14),
+        
+        strip.background = element_blank(),
+        strip.text = element_text(colour = "black", size = 16),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        
+        legend.position = "bottom"
+    )
+
+saveRDS(figure_het_check, here("figures", "extract-comparison", "check_reads_at_het_cpgs.rds"))
+ggsave(
+    here("figures", "extract-comparison", "check_reads_at_het_cpgs.pdf"),
+    plot = figure_het_check,
+    device = "pdf",
+    height = 8,
+    width = 8,
+    units = "in", 
+    dpi = 600
+)
+figure_het_check
+```

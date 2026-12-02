@@ -1,0 +1,651 @@
+scenario_id	chrom	pos	ref	alt	gt	truth_gt	expected_snp_class	notes
+consec_phased_01_1	chr20	60005	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_01_2	chr20	60006	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+consec_unphased_01_1	chr20	80179	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_01_2	chr20	80180	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+hom_create_01	chr20	100303	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+hom_destroy_01	chr20	101324	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_denovo_01	chr20	120436	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_existing_01	chr20	121506	C	A	0|1	0|1	non-confounding	het C>A at CpG
+hom_both_01	chr20	126347	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+het_denovo_51	chr20	140615	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_existing_51	chr20	141988	C	T	0|1	0|1	confounding	het C>T at CpG
+het_offset_01	chr20	146537	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_ignore_01	chr20	160757	A	C	0|1	0|1	ignore	het A>C no CpG
+consec_phased_02_1	chr20	1288953	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C1288954G flank; opposite=TG)
+consec_phased_02_2	chr20	1288954	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C1288954G flank; opposite=TG)
+consec_unphased_02_1	chr20	1309041	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_02_2	chr20	1309042	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_destroy_02	chr20	1329356	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_02	chr20	1331982	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_02	chr20	1349358	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_offset_02	chr20	1352518	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_02	chr20	1369907	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_52	chr20	1390194	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_02	chr20	1409787	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_52	chr20	1429875	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_02	chr20	1450045	A	G	0|1	0|1	ignore	het A>G no CpG
+consec_phased_03_1	chr20	2577769	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@2577769 hap2=CG@2577770
+consec_phased_03_2	chr20	2577770	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@2577769 hap2=CG@2577770
+consec_unphased_03_1	chr20	2597934	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_03_2	chr20	2597935	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_destroy_03	chr20	2618345	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_03	chr20	2639110	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_03	chr20	2658397	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_offset_03	chr20	2659464	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_53	chr20	2678485	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_existing_03	chr20	2679509	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_ignore_03	chr20	2698607	A	T	0|1	0|1	ignore	het A>T no CpG
+het_existing_53	chr20	2699703	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_03	chr20	2718900	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+consec_phased_04_1	chr20	3866652	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_04_2	chr20	3866653	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+consec_unphased_04_1	chr20	3886798	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_04_2	chr20	3886799	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+hom_destroy_04	chr20	3907251	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_create_04	chr20	3927089	T	G	1|1	1|1	hom_sub	hom T>G with 5'C creates CpG
+hom_both_04	chr20	3928441	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_existing_54	chr20	3947785	G	C	0|1	0|1	confounding	het G>C at CpG
+het_existing_04	chr20	3948805	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_04	chr20	3967514	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_offset_04	chr20	3970140	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_54	chr20	3987518	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_04	chr20	4007657	C	A	0|1	0|1	ignore	het C>A no CpG
+consec_phased_05_1	chr20	5155558	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C5155559G flank; opposite=TG)
+consec_phased_05_2	chr20	5155559	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C5155559G flank; opposite=TG)
+hom_both_05	chr20	5157866	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+consec_unphased_05_1	chr20	5175786	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_05_2	chr20	5175787	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+het_offset_05	chr20	5178421	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_destroy_05	chr20	5195967	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_create_05	chr20	5215977	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_05	chr20	5236603	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_55	chr20	5256998	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_05	chr20	5276464	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_55	chr20	5296554	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_05	chr20	5316677	C	G	0|1	0|1	ignore	het C>G no CpG
+consec_phased_06_1	chr20	6445181	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@6445181 hap2=CG@6445182
+consec_phased_06_2	chr20	6445182	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@6445181 hap2=CG@6445182
+consec_unphased_06_1	chr20	6464584	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_06_2	chr20	6464585	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_destroy_06	chr20	6485434	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+hom_both_06	chr20	6505687	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_06	chr20	6525030	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_06	chr20	6546042	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_56	chr20	6566247	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_06	chr20	6585780	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_offset_06	chr20	6587798	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_56	chr20	6605550	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_06	chr20	6625674	C	T	0|1	0|1	ignore	het C>T no CpG
+consec_phased_07_1	chr20	7733300	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_07_2	chr20	7733301	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_07_1	chr20	7753526	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_07_2	chr20	7753527	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+hom_both_07	chr20	7754587	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_07	chr20	7774577	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_offset_07	chr20	7776037	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_07	chr20	7793963	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_07	chr20	7795289	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_denovo_07	chr20	7813878	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_existing_57	chr20	7815439	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_57	chr20	7834088	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_07	chr20	7854157	G	A	0|1	0|1	ignore	het G>A no CpG
+consec_phased_08_1	chr20	9022193	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C9022194G flank; opposite=TG)
+consec_phased_08_2	chr20	9022194	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C9022194G flank; opposite=TG)
+consec_unphased_08_1	chr20	9042334	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_08_2	chr20	9042335	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_both_08	chr20	9043455	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_destroy_08	chr20	9062734	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+het_offset_08	chr20	9063850	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+hom_create_08	chr20	9082628	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+het_existing_08	chr20	9103487	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_ignore_08	chr20	9122891	G	C	0|1	0|1	ignore	het G>C no CpG
+het_existing_58	chr20	9123912	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_08	chr20	9143286	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_58	chr20	9163204	T	G	0|1	0|1	confounding	het T>G CpH de novo
+consec_unphased_09_1	chr20	10311085	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_09_2	chr20	10311086	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+consec_phased_09_1	chr20	10314352	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@10314352 hap2=CG@10314353
+consec_phased_09_2	chr20	10314353	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@10314352 hap2=CG@10314353
+hom_destroy_09	chr20	10331754	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_09	chr20	10335265	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_09	chr20	10351357	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_offset_09	chr20	10356350	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_existing_09	chr20	10372374	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_59	chr20	10392513	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_09	chr20	10411763	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_59	chr20	10431973	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_09	chr20	10452069	G	T	0|1	0|1	ignore	het G>T no CpG
+consec_phased_10_1	chr20	11599962	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_10_2	chr20	11599963	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+hom_destroy_10	chr20	11601238	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+consec_unphased_10_1	chr20	11620172	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_10_2	chr20	11620173	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_both_10	chr20	11621710	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_10	chr20	11640245	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_10	chr20	11641687	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_10	chr20	11660547	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_60	chr20	11661935	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_60	chr20	11680554	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_offset_10	chr20	11683059	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_ignore_10	chr20	11700661	T	A	0|1	0|1	ignore	het T>A no CpG
+consec_phased_11_1	chr20	12888974	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C12888975G flank; opposite=TG)
+consec_phased_11_2	chr20	12888975	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C12888975G flank; opposite=TG)
+consec_unphased_11_1	chr20	12909002	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_11_2	chr20	12909003	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_both_11	chr20	12910240	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_11	chr20	12929315	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+het_offset_11	chr20	12933133	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_11	chr20	12949301	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_11	chr20	12969808	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_61	chr20	12990194	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_11	chr20	13009749	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_61	chr20	13029874	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_11	chr20	13050003	T	C	0|1	0|1	ignore	het T>C no CpG
+consec_unphased_12_1	chr20	14177716	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_12_2	chr20	14177717	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+consec_phased_12_1	chr20	14178752	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@14178752 hap2=CG@14178753
+consec_phased_12_2	chr20	14178753	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@14178752 hap2=CG@14178753
+hom_create_12	chr20	14197856	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+hom_destroy_12	chr20	14198897	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+het_denovo_12	chr20	14218110	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+hom_both_12	chr20	14219919	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_denovo_62	chr20	14238151	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_existing_12	chr20	14239497	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_offset_12	chr20	14240862	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_ignore_12	chr20	14258288	T	G	0|1	0|1	ignore	het T>G no CpG
+het_existing_62	chr20	14261384	G	C	0|1	0|1	confounding	het G>C at CpG
+consec_phased_13_1	chr20	15466598	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TC
+consec_phased_13_2	chr20	15466599	C	G	1|0	1|0	phased_group	phased hap1=CG hap2=TC
+consec_unphased_13_1	chr20	15486756	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_13_2	chr20	15486757	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+hom_both_13	chr20	15488398	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_13	chr20	15506910	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+hom_destroy_13	chr20	15507972	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_denovo_13	chr20	15527056	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_existing_13	chr20	15528129	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_offset_13	chr20	15529759	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_63	chr20	15547206	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_existing_63	chr20	15548365	C	T	0|1	0|1	confounding	het C>T at CpG
+het_ignore_13	chr20	15567318	A	C	0|1	0|1	ignore	het A>C no CpG
+consec_phased_14_1	chr20	16755778	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C16755779G flank; opposite=TG)
+consec_phased_14_2	chr20	16755779	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C16755779G flank; opposite=TG)
+consec_unphased_14_1	chr20	16775639	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_14_2	chr20	16775640	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_both_14	chr20	16778818	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_ignore_14	chr20	16795769	A	G	0|1	0|1	ignore	het A>G no CpG
+hom_destroy_14	chr20	16796772	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+het_offset_14	chr20	16799324	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+hom_create_14	chr20	16815929	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_14	chr20	16817076	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_64	chr20	16836077	C	G	0|1	0|1	confounding	het C>G CpH de novo
+het_existing_64	chr20	16837091	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_14	chr20	16856303	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+consec_phased_15_1	chr20	18044434	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@18044434 hap2=CG@18044435
+consec_phased_15_2	chr20	18044435	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@18044434 hap2=CG@18044435
+consec_unphased_15_1	chr20	18064520	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_15_2	chr20	18064521	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+hom_destroy_15	chr20	18085570	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_15	chr20	18105328	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_15	chr20	18125147	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_15	chr20	18145551	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_65	chr20	18165740	G	T	0|1	0|1	confounding	het G>T at CpG
+het_offset_15	chr20	18168219	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_15	chr20	18185437	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_65	chr20	18205620	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_15	chr20	18225623	A	T	0|1	0|1	ignore	het A>T no CpG
+consec_phased_16_1	chr20	19333258	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_16_2	chr20	19333259	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+consec_unphased_16_1	chr20	19353417	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_16_2	chr20	19353418	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_destroy_16	chr20	19374363	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_create_16	chr20	19393684	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+hom_both_16	chr20	19395662	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_denovo_16	chr20	19413894	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_16	chr20	19415686	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_66	chr20	19433989	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_existing_66	chr20	19435008	G	C	0|1	0|1	confounding	het G>C at CpG
+het_offset_16	chr20	19437003	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_ignore_16	chr20	19454137	C	A	0|1	0|1	ignore	het C>A no CpG
+consec_phased_17_1	chr20	20622165	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C20622166G flank; opposite=TG)
+consec_phased_17_2	chr20	20622166	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C20622166G flank; opposite=TG)
+consec_unphased_17_1	chr20	20642289	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_17_2	chr20	20642290	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+hom_both_17	chr20	20644534	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_17	chr20	20663022	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+het_offset_17	chr20	20664679	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_17	chr20	20682551	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_17	chr20	20703424	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_67	chr20	20723597	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_17	chr20	20743008	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_67	chr20	20763137	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_17	chr20	20783258	C	G	0|1	0|1	ignore	het C>G no CpG
+consec_phased_18_1	chr20	21911298	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@21911298 hap2=CG@21911299
+consec_phased_18_2	chr20	21911299	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@21911298 hap2=CG@21911299
+consec_unphased_18_1	chr20	21931185	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_18_2	chr20	21931186	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_both_18	chr20	21932660	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_18	chr20	21951315	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+hom_destroy_18	chr20	21952318	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+het_offset_18	chr20	21954556	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_18	chr20	21971563	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_18	chr20	21972805	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_68	chr20	21991569	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_existing_68	chr20	21993799	G	A	0|1	0|1	confounding	het G>A at CpG
+het_ignore_18	chr20	22011708	C	T	0|1	0|1	ignore	het C>T no CpG
+consec_phased_19_1	chr20	23199909	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TC
+consec_phased_19_2	chr20	23199910	C	G	1|0	1|0	phased_group	phased hap1=CG hap2=TC
+consec_unphased_19_1	chr20	23220082	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_19_2	chr20	23220083	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_both_19	chr20	23222856	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_19	chr20	23240627	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_offset_19	chr20	23243006	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_19	chr20	23260336	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_19	chr20	23281295	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_69	chr20	23301494	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_19	chr20	23320851	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_69	chr20	23340916	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_19	chr20	23361045	G	A	0|1	0|1	ignore	het G>A no CpG
+consec_phased_20_1	chr20	24488827	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C24488828G flank; opposite=TG)
+consec_phased_20_2	chr20	24488828	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C24488828G flank; opposite=TG)
+consec_unphased_20_1	chr20	24508927	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_20_2	chr20	24508928	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+hom_destroy_20	chr20	24529789	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_20	chr20	24530826	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_20	chr20	24549226	T	G	1|1	1|1	hom_sub	hom T>G with 5'C creates CpG
+het_existing_70	chr20	24550272	G	C	0|1	0|1	confounding	het G>C at CpG
+het_offset_20	chr20	24552825	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_20	chr20	24569446	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_20	chr20	24570915	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_70	chr20	24589506	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_ignore_20	chr20	24609650	G	C	0|1	0|1	ignore	het G>C no CpG
+consec_phased_21_1	chr20	25777678	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@25777678 hap2=CG@25777679
+consec_phased_21_2	chr20	25777679	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@25777678 hap2=CG@25777679
+consec_unphased_21_1	chr20	25797852	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_21_2	chr20	25797853	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+hom_destroy_21	chr20	25818172	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_21	chr20	25838274	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_21	chr20	25858227	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_21	chr20	25878737	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_71	chr20	25898877	C	T	0|1	0|1	confounding	het C>T at CpG
+het_offset_21	chr20	25919526	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_21	chr20	25938965	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_71	chr20	25958986	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_21	chr20	25979087	G	T	0|1	0|1	ignore	het G>T no CpG
+consec_phased_22_1	chr20	27066555	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_22_2	chr20	27066556	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_22_1	chr20	27086704	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_22_2	chr20	27086705	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_destroy_22	chr20	27107156	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_both_22	chr20	27127524	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_22	chr20	27147141	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_22	chr20	27167668	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_72	chr20	27187894	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_72	chr20	27207561	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_offset_22	chr20	27208639	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_22	chr20	27227989	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_ignore_22	chr20	27247804	T	A	0|1	0|1	ignore	het T>A no CpG
+consec_phased_23_1	chr20	28355527	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C28355528G flank; opposite=TG)
+consec_phased_23_2	chr20	28355528	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C28355528G flank; opposite=TG)
+hom_both_23	chr20	28357590	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+consec_unphased_23_1	chr20	28375594	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_23_2	chr20	28375595	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+het_offset_23	chr20	28381377	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_destroy_23	chr20	28395953	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_create_23	chr20	28416081	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_23	chr20	28436415	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_73	chr20	28456616	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_23	chr20	28476292	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_73	chr20	28496521	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_23	chr20	28516565	T	C	0|1	0|1	ignore	het T>C no CpG
+consec_phased_24_1	chr20	29644456	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@29644456 hap2=CG@29644457
+consec_phased_24_2	chr20	29644457	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@29644456 hap2=CG@29644457
+consec_unphased_24_1	chr20	29664488	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_24_2	chr20	29664489	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_both_24	chr20	29667126	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_destroy_24	chr20	29684946	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+het_offset_24	chr20	29687279	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+hom_create_24	chr20	29704771	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+het_existing_24	chr20	29725856	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_74	chr20	29745052	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_existing_74	chr20	29746177	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_24	chr20	29765526	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_ignore_24	chr20	29785301	T	G	0|1	0|1	ignore	het T>G no CpG
+consec_phased_25_1	chr20	30933199	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_25_2	chr20	30933200	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+hom_both_25	chr20	30938087	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+consec_unphased_25_1	chr20	30953346	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_25_2	chr20	30953347	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+het_offset_25	chr20	30959738	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_destroy_25	chr20	30973702	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+hom_create_25	chr20	30993684	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_25	chr20	31051578	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_75	chr20	31071948	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_25	chr20	31092070	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_75	chr20	31157042	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_25	chr20	31177177	A	C	0|1	0|1	ignore	het A>C no CpG
+consec_phased_26_1	chr20	32222114	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C32222115G flank; opposite=TG)
+consec_phased_26_2	chr20	32222115	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C32222115G flank; opposite=TG)
+consec_unphased_26_1	chr20	32242237	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_26_2	chr20	32242238	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_destroy_26	chr20	32262471	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_26	chr20	32283228	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_26	chr20	32302707	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_26	chr20	32323305	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_76	chr20	32343499	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_76	chr20	32363146	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_offset_26	chr20	32364357	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_26	chr20	32383747	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_ignore_26	chr20	32403399	A	G	0|1	0|1	ignore	het A>G no CpG
+consec_phased_27_1	chr20	33511332	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@33511332 hap2=CG@33511333
+consec_phased_27_2	chr20	33511333	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@33511332 hap2=CG@33511333
+consec_unphased_27_1	chr20	33531155	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_27_2	chr20	33531156	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_destroy_27	chr20	33551277	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_27	chr20	33552592	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_27	chr20	33571545	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_offset_27	chr20	33573722	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_existing_27	chr20	33591778	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_77	chr20	33612066	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_27	chr20	33631952	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_77	chr20	33651983	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_27	chr20	33672080	A	T	0|1	0|1	ignore	het A>T no CpG
+consec_phased_28_1	chr20	34799853	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_28_2	chr20	34799854	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_28_1	chr20	34820006	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_28_2	chr20	34820007	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+hom_destroy_28	chr20	34840874	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_both_28	chr20	34842562	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_28	chr20	34860274	T	G	1|1	1|1	hom_sub	hom T>G with 5'C creates CpG
+het_offset_28	chr20	34862929	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_28	chr20	34881256	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_28	chr20	34900576	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_78	chr20	34901939	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_78	chr20	34920697	C	G	0|1	0|1	confounding	het C>G CpH de novo
+het_ignore_28	chr20	34940842	C	A	0|1	0|1	ignore	het C>A no CpG
+consec_phased_29_1	chr20	36088781	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C36088782G flank; opposite=TG)
+consec_phased_29_2	chr20	36088782	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C36088782G flank; opposite=TG)
+consec_unphased_29_1	chr20	36108899	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_29_2	chr20	36108900	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+hom_destroy_29	chr20	36129184	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_both_29	chr20	36149692	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_29	chr20	36169314	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_29	chr20	36190132	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_79	chr20	36210274	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_29	chr20	36229804	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_offset_29	chr20	36231729	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_79	chr20	36249895	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_29	chr20	36270025	C	G	0|1	0|1	ignore	het C>G no CpG
+consec_phased_30_1	chr20	37377992	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@37377992 hap2=CG@37377993
+consec_phased_30_2	chr20	37377993	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@37377992 hap2=CG@37377993
+consec_unphased_30_1	chr20	37397763	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_30_2	chr20	37397764	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_destroy_30	chr20	37418288	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+hom_both_30	chr20	37438499	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_30	chr20	37458247	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_30	chr20	37479011	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_80	chr20	37498992	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_30	chr20	37518766	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_offset_30	chr20	37519863	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_80	chr20	37538730	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_30	chr20	37558869	C	T	0|1	0|1	ignore	het C>T no CpG
+consec_phased_31_1	chr20	38666493	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TC
+consec_phased_31_2	chr20	38666494	C	G	1|0	1|0	phased_group	phased hap1=CG hap2=TC
+consec_unphased_31_1	chr20	38686680	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_31_2	chr20	38686681	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+hom_both_31	chr20	38687930	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_31	chr20	38707131	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_offset_31	chr20	38708178	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_31	chr20	38727000	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_31	chr20	38747432	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_81	chr20	38767583	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_31	chr20	38787425	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_81	chr20	38807560	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_31	chr20	38827634	G	A	0|1	0|1	ignore	het G>A no CpG
+consec_phased_32_1	chr20	39955428	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C39955429G flank; opposite=TG)
+consec_phased_32_2	chr20	39955429	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C39955429G flank; opposite=TG)
+consec_unphased_32_1	chr20	39975532	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_32_2	chr20	39975533	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_destroy_32	chr20	39996094	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_32	chr20	39997213	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_32	chr20	40015807	T	G	1|1	1|1	hom_sub	hom T>G with 5'C creates CpG
+het_existing_32	chr20	40017033	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_32	chr20	40036133	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_82	chr20	40037885	G	C	0|1	0|1	confounding	het G>C at CpG
+het_offset_32	chr20	40042726	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_82	chr20	40056090	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_ignore_32	chr20	40076251	G	C	0|1	0|1	ignore	het G>C no CpG
+consec_unphased_33_1	chr20	41244275	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_33_2	chr20	41244276	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+consec_phased_33_1	chr20	41246820	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@41246820 hap2=CG@41246821
+consec_phased_33_2	chr20	41246821	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@41246820 hap2=CG@41246821
+hom_destroy_33	chr20	41264515	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_both_33	chr20	41267136	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_33	chr20	41284565	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_offset_33	chr20	41287601	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_existing_33	chr20	41304987	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_83	chr20	41325183	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_33	chr20	41345018	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_83	chr20	41365171	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_33	chr20	41385273	G	T	0|1	0|1	ignore	het G>T no CpG
+consec_phased_34_1	chr20	42533142	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TC
+consec_phased_34_2	chr20	42533143	C	G	1|0	1|0	phased_group	phased hap1=CG hap2=TC
+consec_unphased_34_1	chr20	42553288	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_34_2	chr20	42553289	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_destroy_34	chr20	42573810	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_both_34	chr20	42594119	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_34	chr20	42613781	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_offset_34	chr20	42614904	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_34	chr20	42634660	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_84	chr20	42654896	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_34	chr20	42674768	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_84	chr20	42694293	C	G	0|1	0|1	confounding	het C>G CpH de novo
+het_ignore_34	chr20	42714410	T	A	0|1	0|1	ignore	het T>A no CpG
+consec_phased_35_1	chr20	43822027	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C43822028G flank; opposite=TG)
+consec_phased_35_2	chr20	43822028	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C43822028G flank; opposite=TG)
+consec_unphased_35_1	chr20	43842216	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_35_2	chr20	43842217	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_destroy_35	chr20	43862548	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_both_35	chr20	43882997	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_35	chr20	43902749	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_35	chr20	43923158	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_85	chr20	43943447	G	T	0|1	0|1	confounding	het G>T at CpG
+het_offset_35	chr20	43944624	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_35	chr20	43963107	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_85	chr20	43983222	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_35	chr20	44003354	T	C	0|1	0|1	ignore	het T>C no CpG
+consec_phased_36_1	chr20	45111156	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@45111156 hap2=CG@45111157
+consec_phased_36_2	chr20	45111157	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@45111156 hap2=CG@45111157
+consec_unphased_36_1	chr20	45131048	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_36_2	chr20	45131049	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+hom_both_36	chr20	45135498	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_destroy_36	chr20	45151724	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+het_offset_36	chr20	45156588	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+hom_create_36	chr20	45171358	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+het_existing_36	chr20	45172376	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_36	chr20	45191569	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_existing_86	chr20	45193629	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_86	chr20	45211665	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_ignore_36	chr20	45231814	T	G	0|1	0|1	ignore	het T>G no CpG
+consec_phased_37_1	chr20	46399790	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_37_2	chr20	46399791	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+consec_unphased_37_1	chr20	46419946	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_37_2	chr20	46419947	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+hom_both_37	chr20	46420982	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_37	chr20	46440539	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+hom_create_37	chr20	46460329	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_offset_37	chr20	46461672	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_existing_37	chr20	46480991	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_87	chr20	46501342	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_37	chr20	46520732	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_87	chr20	46540916	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_37	chr20	46560930	A	C	0|1	0|1	ignore	het A>C no CpG
+consec_phased_38_1	chr20	47688691	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C47688692G flank; opposite=TG)
+consec_phased_38_2	chr20	47688692	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C47688692G flank; opposite=TG)
+consec_unphased_38_1	chr20	47708938	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_38_2	chr20	47708939	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_destroy_38	chr20	47729116	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_38	chr20	47749479	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_38	chr20	47769302	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_38	chr20	47789935	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_88	chr20	47809992	G	A	0|1	0|1	confounding	het G>A at CpG
+het_offset_38	chr20	47830493	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_38	chr20	47850106	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_88	chr20	47869957	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_ignore_38	chr20	47890133	A	G	0|1	0|1	ignore	het A>G no CpG
+consec_phased_39_1	chr20	48977753	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@48977753 hap2=CG@48977754
+consec_phased_39_2	chr20	48977754	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@48977753 hap2=CG@48977754
+consec_unphased_39_1	chr20	48997719	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_39_2	chr20	48997720	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+hom_destroy_39	chr20	49018251	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+hom_create_39	chr20	49038107	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+hom_both_39	chr20	49039364	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+het_existing_39	chr20	49058947	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_89	chr20	49079145	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_39	chr20	49098464	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_offset_39	chr20	49100259	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_89	chr20	49118597	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_39	chr20	49138685	A	T	0|1	0|1	ignore	het A>T no CpG
+consec_phased_40_1	chr20	50266442	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_40_2	chr20	50266443	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_40_1	chr20	50286612	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_40_2	chr20	50286613	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_destroy_40	chr20	50306768	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_both_40	chr20	50307985	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_40	chr20	50326867	C	G	1|1	1|1	hom_sub	hom C>G with 5'C creates CpG
+het_offset_40	chr20	50328172	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_40	chr20	50347167	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_90	chr20	50367624	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_40	chr20	50387522	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_90	chr20	50407451	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_40	chr20	50427592	C	A	0|1	0|1	ignore	het C>A no CpG
+consec_phased_41_1	chr20	51555330	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C51555331G flank; opposite=TG)
+consec_phased_41_2	chr20	51555331	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C51555331G flank; opposite=TG)
+consec_unphased_41_1	chr20	51575485	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_41_2	chr20	51575486	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+hom_destroy_41	chr20	51595679	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_both_41	chr20	51616288	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_41	chr20	51635939	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_41	chr20	51656501	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_91	chr20	51676639	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_41	chr20	51696554	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_offset_41	chr20	51697829	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_91	chr20	51716553	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_41	chr20	51736621	C	G	0|1	0|1	ignore	het C>G no CpG
+consec_unphased_42_1	chr20	52844218	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_42_2	chr20	52844219	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+consec_phased_42_1	chr20	52846237	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@52846237 hap2=CG@52846238
+consec_phased_42_2	chr20	52846238	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@52846237 hap2=CG@52846238
+hom_destroy_42	chr20	52865130	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+hom_create_42	chr20	52884552	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+hom_both_42	chr20	52885849	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_existing_42	chr20	52905511	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_offset_42	chr20	52907333	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_92	chr20	52925779	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_42	chr20	52945224	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_92	chr20	52965122	A	G	0|1	0|1	confounding	het A>G CpH de novo
+het_ignore_42	chr20	52985261	C	T	0|1	0|1	ignore	het C>T no CpG
+consec_phased_43_1	chr20	54133091	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_43_2	chr20	54133092	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_43_1	chr20	54153246	A	C	0/1	1|0	ambiguous	unphased AG A>C + G>T
+consec_unphased_43_2	chr20	54153247	G	T	0/1	0|1	ambiguous	unphased AG A>C + G>T
+hom_both_43	chr20	54154721	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_43	chr20	54173657	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+het_offset_43	chr20	54174901	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_43	chr20	54193547	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+het_existing_43	chr20	54214314	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_93	chr20	54234737	G	T	0|1	0|1	confounding	het G>T at CpG
+het_denovo_43	chr20	54254003	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_93	chr20	54274140	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_43	chr20	54294206	G	A	0|1	0|1	ignore	het G>A no CpG
+consec_phased_44_1	chr20	55421989	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C55421990G flank; opposite=TG)
+consec_phased_44_2	chr20	55421990	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C55421990G flank; opposite=TG)
+consec_unphased_44_1	chr20	55442129	T	C	0/1	1|0	ambiguous	unphased TG T>C + G>A
+consec_unphased_44_2	chr20	55442130	G	A	0/1	0|1	ambiguous	unphased TG T>C + G>A
+hom_destroy_44	chr20	55462905	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_create_44	chr20	55482427	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+hom_both_44	chr20	55483729	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_existing_44	chr20	55503505	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_ignore_44	chr20	55522703	G	C	0|1	0|1	ignore	het G>C no CpG
+het_existing_94	chr20	55523710	G	C	0|1	0|1	confounding	het G>C at CpG
+het_offset_44	chr20	55527147	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_44	chr20	55543098	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_94	chr20	55563009	T	G	0|1	0|1	confounding	het T>G CpH de novo
+consec_phased_45_1	chr20	56711501	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@56711501 hap2=CG@56711502
+consec_phased_45_2	chr20	56711502	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@56711501 hap2=CG@56711502
+consec_unphased_45_1	chr20	56731351	A	C	0/1	1|0	ambiguous	unphased AA A>C + A>G
+consec_unphased_45_2	chr20	56731352	A	G	0/1	1|0	ambiguous	unphased AA A>C + A>G
+hom_both_45	chr20	56732728	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_destroy_45	chr20	56751674	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG
+het_offset_45	chr20	56753183	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+hom_create_45	chr20	56771603	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_45	chr20	56792329	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_95	chr20	56812608	C	T	0|1	0|1	confounding	het C>T at CpG
+het_denovo_45	chr20	56832145	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_95	chr20	56852200	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_45	chr20	56872314	G	T	0|1	0|1	ignore	het G>T no CpG
+consec_phased_46_1	chr20	57999741	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TT
+consec_phased_46_2	chr20	57999742	T	G	1|0	1|0	phased_group	phased hap1=CG hap2=TT
+consec_unphased_46_1	chr20	58019952	G	C	0/1	1|0	ambiguous	unphased GG G>C + G>A
+consec_unphased_46_2	chr20	58019953	G	A	0/1	0|1	ambiguous	unphased GG G>C + G>A
+hom_destroy_46	chr20	58040162	G	A	1|1	1|1	hom_sub	hom G>A destroys CpG
+hom_create_46	chr20	58060186	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+hom_both_46	chr20	58063190	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+het_existing_46	chr20	58080861	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_offset_46	chr20	58083809	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_96	chr20	58101089	G	A	0|1	0|1	confounding	het G>A at CpG
+het_denovo_46	chr20	58120773	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_96	chr20	58140730	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_46	chr20	58160861	T	A	0|1	0|1	ignore	het T>A no CpG
+consec_phased_47_1	chr20	59288654	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C59288655G flank; opposite=TG)
+consec_phased_47_2	chr20	59288655	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C59288655G flank; opposite=TG)
+consec_unphased_47_1	chr20	59308824	T	C	0/1	1|0	ambiguous	unphased TA T>C + A>G
+consec_unphased_47_2	chr20	59308825	A	G	0/1	1|0	ambiguous	unphased TA T>C + A>G
+hom_destroy_47	chr20	59329527	G	T	1|1	1|1	hom_sub	hom G>T destroys CpG
+hom_create_47	chr20	59349093	G	C	1|1	1|1	hom_sub	hom G>C at GG creates CpG
+hom_both_47	chr20	59350548	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+het_denovo_47	chr20	59369211	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_existing_47	chr20	59370298	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_denovo_97	chr20	59389384	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_existing_97	chr20	59390515	G	T	0|1	0|1	confounding	het G>T at CpG
+het_offset_47	chr20	59391940	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_ignore_47	chr20	59409478	T	C	0|1	0|1	ignore	het T>C no CpG
+consec_phased_48_1	chr20	60577937	C	T	0|1	0|1	phased_group	phased stagger hap1=CG@60577937 hap2=CG@60577938
+consec_phased_48_2	chr20	60577938	C	G	1|0	1|0	phased_group	phased stagger hap1=CG@60577937 hap2=CG@60577938
+consec_unphased_48_1	chr20	60597671	G	C	0/1	1|0	ambiguous	unphased GA G>C + A>G
+consec_unphased_48_2	chr20	60597672	A	G	0/1	1|0	ambiguous	unphased GA G>C + A>G
+hom_destroy_48	chr20	60618122	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG
+hom_both_48	chr20	60619617	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_48	chr20	60637933	A	G	1|1	1|1	hom_sub	hom A>G with 5'C creates CpG
+het_offset_48	chr20	60640243	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_existing_48	chr20	60658808	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_denovo_98	chr20	60678219	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_existing_98	chr20	60679224	G	C	0|1	0|1	confounding	het G>C at CpG
+het_denovo_48	chr20	60698588	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_ignore_48	chr20	60718522	T	G	0|1	0|1	ignore	het T>G no CpG
+consec_phased_49_1	chr20	61866394	C	T	0|1	0|1	phased_group	phased hap1=CG hap2=TA
+consec_phased_49_2	chr20	61866395	A	G	1|0	1|0	phased_group	phased hap1=CG hap2=TA
+consec_unphased_49_1	chr20	61886533	C	T	0/1	0|1	ambiguous	unphased CA C>T + A>G
+consec_unphased_49_2	chr20	61886534	A	G	0/1	1|0	ambiguous	unphased CA C>T + A>G
+hom_destroy_49	chr20	61906710	C	T	1|1	1|1	hom_sub	hom C>T destroys CpG
+hom_both_49	chr20	61926909	C	G	1|1	1|1	hom_sub	hom C>G destroys CpG and creates neighbour
+hom_create_49	chr20	61946964	T	C	1|1	1|1	hom_sub	hom T>C at TG creates CpG
+het_existing_49	chr20	61967202	C	A	0|1	0|1	non-confounding	het C>A at CpG
+het_existing_99	chr20	61987346	C	T	0|1	0|1	confounding	het C>T at CpG
+het_offset_49	chr20	62008281	C	G	0|1	0|1	confounding	het C>G offset (5'=C)
+het_denovo_49	chr20	62027547	A	C	0|1	0|1	non-confounding	het A>C ApG de novo
+het_denovo_99	chr20	62047725	T	C	0|1	0|1	confounding	het T>C TpG de novo
+het_ignore_49	chr20	62067798	A	C	0|1	0|1	ignore	het A>C no CpG
+consec_phased_50_1	chr20	63155303	A	T	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C63155304G flank; opposite=TG)
+consec_phased_50_2	chr20	63155304	T	C	0|1	0|1	phased_group	phased hap1=AT hap2=TC (CpG=C63155304G flank; opposite=TG)
+consec_unphased_50_1	chr20	63175421	C	A	0/1	0|1	ambiguous	unphased CT C>A + T>G
+consec_unphased_50_2	chr20	63175422	T	G	0/1	1|0	ambiguous	unphased CT C>A + T>G
+hom_destroy_50	chr20	63195649	C	A	1|1	1|1	hom_sub	hom C>A destroys CpG
+hom_both_50	chr20	63215914	G	C	1|1	1|1	hom_sub	hom G>C destroys CpG and creates neighbour
+hom_create_50	chr20	63235889	A	C	1|1	1|1	hom_sub	hom A>C at AG creates CpG
+het_existing_50	chr20	63256331	C	G	0|1	0|1	non-confounding	het C>G at CpG (not offset)
+het_existing_100	chr20	63276379	G	A	0|1	0|1	confounding	het G>A at CpG
+het_offset_50	chr20	63296780	G	C	0|1	0|1	confounding	het G>C offset (3'=G)
+het_denovo_50	chr20	63316515	G	C	0|1	0|1	non-confounding	het G>C GpG de novo
+het_denovo_100	chr20	63336552	T	G	0|1	0|1	confounding	het T>G CpH de novo
+het_ignore_50	chr20	63356804	A	G	0|1	0|1	ignore	het A>G no CpG
