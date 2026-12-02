@@ -1,12 +1,10 @@
 ---
-title: "Cohort CpG analysis"
+title: "Application of methylfix to 1000 Genomes cohort"
 format: 
     gfm:
         output-file: README.md
         toc: true
 ---
-
-> TODO: Need to specify that panel C is the ratio not the abline
 
 ```{r}
 #| include: FALSE
@@ -171,6 +169,9 @@ sample_metrics <- summary |>
 The figure below shows the percentage of CpGs that are impacted by genetic variants.
 
 ```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 600
 fig_impacted <- sample_metrics |>
     filter_out(superpopulation %in% c("EUR,AFR")) |>
     mutate(superpopulation = factor(superpopulation, levels = c("All", "AFR", "AMR", "EAS", "EUR", "SAS"))) |>
@@ -325,6 +326,9 @@ Extension of the figure above, we show the percentage of impacted CpGs alongside
 unquantifiable CpGs and quantifiable yet absent CpGs (relative to hg38).
 
 ```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 600
 figure_three_cat <- dat |>
     select(
         sample,
@@ -421,6 +425,9 @@ have a proportional amount created. Points above the abline show a net-gain in
 CpGs, with the opposite true for below the line.
 
 ```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 600
 hom_limits <- range(
     dat$pct_hom_created,
     dat$pct_hom_destroyed
@@ -511,6 +518,9 @@ the abline. If they deviate one way or the other, then they have a ratio of
 removed / retained heterozygous CpGs that deviates from the cohort average.
 
 ```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 600
 # Ratio between confounding hets and non-confounding hets
 fold <- cohort_median("n_het_confounding") / cohort_median("n_kept_hets")
 
@@ -737,6 +747,9 @@ The figure below shows the median sample count (white circle) and the number of
 unique CpGs (union) belonging to each classification (y-axis).
 
 ```{r}
+#| fig-height: 12
+#| fig-width: 10
+#| dpi: 600
 medians <- sample_metrics |>
     summarise(
         across(

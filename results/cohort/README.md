@@ -1,4 +1,4 @@
-# Cohort CpG analysis
+# Application of methylfix to 1000 Genomes cohort
 
 
 - [Use per-sample summaries to build cohort
@@ -7,8 +7,6 @@
   cohort](#figure-x-genetic-impact-on-cpgs-in-1kgp-cohort)
 - [CpG sharing within the 1KGP
   cohort](#cpg-sharing-within-the-1kgp-cohort)
-
-> TODO: Need to specify that panel C is the ratio not the abline
 
 ## Use per-sample summaries to build cohort summary
 
