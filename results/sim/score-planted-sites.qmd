@@ -188,7 +188,7 @@ fn_gt_md <- function(data, decimals = 2) {
         )
     }
     
-    cols_label(tbl, .list = labels)
+    cols_label(tbl, .list = labels) |> as_raw_html()
 }
 ```
 
