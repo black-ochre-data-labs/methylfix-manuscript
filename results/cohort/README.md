@@ -1,21 +1,236 @@
 # Application of methylfix to 1000 Genomes cohort
 
 
+- [Statistics reported by methylfix](#statistics-reported-by-methylfix)
+  - [CpG content](#cpg-content)
+  - [SNP content](#snp-content)
 - [Use per-sample summaries to build cohort
   summary](#use-per-sample-summaries-to-build-cohort-summary)
-- [Figure X: Genetic impact on CpGs in 1KGP
-  cohort](#figure-x-genetic-impact-on-cpgs-in-1kgp-cohort)
+- [Genetic impact on CpGs in 1KGP
+  cohort](#genetic-impact-on-cpgs-in-1kgp-cohort)
 - [CpG sharing within the 1KGP
   cohort](#cpg-sharing-within-the-1kgp-cohort)
 
+## Statistics reported by methylfix
+
+Below are values parsed directly from the methylfix log files.
+
+### CpG content
+
+The statistics below are all parsed from the methylfix log files for
+each sample. Some samples were run a couple of times, hence why we use
+distinct (values are identical - I’m just lazy to remove them ahead of
+time).
+
+``` r
+# Total observed CpGs after MF in each sample
+df_sample_total_cpgs <- read_table(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-cpgs.txt"),
+    col_names = c("sample", "drop", "cpg_total"),
+    show_col_types = FALSE
+) |>
+    select(-drop) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+# Total 'actually' quantifiable in each sample
+df_sample_quantifiable_cpgs <- read_table(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-quantifiable_cpgs.txt"),
+    col_names = c("sample", "drop", "drop2", "cpg_quantifiable"),
+    show_col_types = FALSE
+) |>
+    select(-drop, -drop2) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+# Breakdown of CpG classification in each sample
+sample_cpg_totals_mf <- read_table(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-cpg-classifications-formatted.txt"),
+    col_names = c("sample", "count"),
+    show_col_types = FALSE
+) |>
+    separate_wider_delim(cols = sample, delim = ":", names = c("sample", "type")) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    filter_out(type == "ambiguous") |>
+    distinct() |>
+    pivot_wider(names_from = type, values_from = count, names_prefix = "cpg_")
+
+# CpG dynamics by sample
+tmp <- c(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-created_hom.txt"),
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-destroyed_hom.txt"),
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-denovo_het.txt"),
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-offset.txt")
+) |>
+    map(read_table, col_names = FALSE, show_col_types = FALSE)
+
+df_cpg_created_hom <- tmp[[1]] |> 
+    select(sample = X1, cpg_created_hom = X4) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+df_cpg_destroyed_hom <- tmp[[2]] |> 
+    select(sample = X1, cpg_destroyed_hom = X4) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+df_cpg_denovo_het <- tmp[[3]] |> 
+    select(sample = X1, cpg_denovo_het = X5) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+df_cpg_offset <- tmp[[4]] |>
+    select(sample = X1, cpg_offset = X3) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct()
+
+df_cpg_all_samples <- list(
+    df_sample_total_cpgs, df_sample_quantifiable_cpgs, sample_cpg_totals_mf,
+    df_cpg_created_hom, df_cpg_destroyed_hom, df_cpg_denovo_het, df_cpg_offset
+) |>
+    reduce(inner_join) |>
+    left_join(meta) |>
+    dplyr::select(sample, superpopulation, dplyr::everything())
+```
+
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+
+``` r
+cpg_content_summarised <- df_cpg_all_samples |>
+    summarise(
+        across(
+            dplyr::starts_with("cpg_"), 
+            list(mean = mean, median = median, sd = sd),
+            .names = "{.col}.{.fn}"
+        ),
+    ) |>
+    pivot_longer(names_to = "measure", values_to = "values", dplyr::everything())
+```
+
+### SNP content
+
+From the same log files we can get the SNP summaries.
+
+``` r
+# SNPs processed and their type
+df_snp_counts <- read_table(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-snp-variant_counts-formatted.txt"),
+    # col_names = c("sample", "count"),
+    col_names = FALSE,
+    show_col_types = FALSE
+) |>
+    mutate(
+        X2 = str_remove_all(X2, ","),
+        count = ifelse(is.na(X3), as.numeric(X2), X3),
+        X2 = ifelse(as.character(count) == X2, "", X2)
+    ) |>
+    select(-X3) |>
+    unite(col = X1, sep = " ", X1, X2) |>
+    separate_wider_delim(
+        cols = X1, 
+        delim = ":", 
+        names = c("sample", "snp_type"), 
+        too_many = "merge"
+    ) |>
+    mutate(
+        sample = str_remove(basename(sample), "_methylfix.*"),
+        snp_type = str_remove(snp_type, ":"),
+        snp_type = case_when(
+            snp_type == "SNPs used" ~ "considered",
+            snp_type == "Homozygous " ~ "homozygous",
+            snp_type == "Heterozygous (standalone)" ~ "het_standalone",
+            snp_type == "Heterozygous (consecutive)" ~ "het_consecutive"
+        )
+    ) |>
+    distinct() |>
+    pivot_wider(names_from = snp_type, values_from = count, names_prefix = "snp_")
+```
+
+    Warning: 6424 parsing failures.
+    row col  expected    actual                                                                                                                                                file
+      2  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
+      4  -- 3 columns 5 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
+      6  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
+      8  -- 3 columns 5 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
+     10  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
+    ... ... ......... ......... ...................................................................................................................................................
+    See problems(...) for more details.
+
+    Warning: There was 1 warning in `mutate()`.
+    ℹ In argument: `count = ifelse(is.na(X3), as.numeric(X2), X3)`.
+    Caused by warning in `ifelse()`:
+    ! NAs introduced by coercion
+
+``` r
+# Classification of SNPs
+df_snp_classification_label <- read_table(
+    here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-snp-het_variant_classifications-formatted.txt"),
+    col_names = c("sample", "count"),
+    show_col_types = FALSE
+) |>
+    separate_wider_delim(cols = sample, delim = ":", names = c("sample", "type")) |>
+    mutate(sample = str_remove(basename(sample), "_methylfix.*")) |>
+    distinct() |>
+    pivot_wider(names_from = type, values_from = count, names_prefix = "snp_")
+
+df_snp_all_samples <- inner_join(df_snp_counts, df_snp_classification_label) |>
+    left_join(meta) |>
+    dplyr::select(sample, superpopulation, dplyr::everything())
+```
+
+    Joining with `by = join_by(sample)`
+    Joining with `by = join_by(sample)`
+
+``` r
+df_snp_content_summarised <- df_snp_all_samples |>
+     summarise(
+         across(
+             dplyr::starts_with("snp_"), 
+             list(mean = mean, median = median, sd = sd),
+             .names = "{.col}.{.fn}"
+         ),
+     ) |>
+     pivot_longer(names_to = "measure", values_to = "values", dplyr::everything())
+```
+
+With that loaded, we can join the data and write to file.
+
+``` r
+# Write to file
+df_snp_all_samples |> left_join(df_cpg_all_samples) |>
+    write_csv(
+        here("tables", "1kgp", "methylfix-snp_cpg_counts-all_samples.csv")
+    )
+```
+
+    Joining with `by = join_by(sample, superpopulation)`
+
+``` r
+df_snp_content_summarised |>
+    write_csv(
+        here("tables", "1kgp", "methylfix-snp_content_summarised.csv")
+    )
+
+cpg_content_summarised |>
+    write_csv(
+        here("tables", "1kgp", "methylfix-cpg_content_summarised.csv")
+    )
+```
+
 ## Use per-sample summaries to build cohort summary
 
-Per-sample CpG counts for the 1000 Genomes methylfix run. Homozygous
-creation is classification ignore, genotype hom, hom_created. Rows with
-hom_created and genotype het stay in the heterozygous counts. Homozygous
-destruction comes from the lost-CpG table. Offset is not added on top of
-confounding or non-confounding. Every flag combination must be present
-for every sample.
+Below we used summary counts generated from the methylfix output TSV. We
+sum different counts together to obtain different measures of CpG
+activity etc…
+
+e.g. sum all hom-create, and het denovo per-sample to get ‘created’
+CpGs.
 
 ``` r
 path_nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
@@ -189,10 +404,20 @@ ggsave(
     units = "in", 
     dpi = 600
 )
+
+ggsave(
+    filename = here("figures", "1kgp", "percent-impacted.png"),
+    plot = fig_impacted, 
+    device = "png", 
+    width = 8,
+    height = 3, 
+    units = "in", 
+    dpi = 600
+)
 fig_impacted
 ```
 
-![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-4-1.png)
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-7-1.png)
 
 Convert the data to long format.
 
@@ -235,7 +460,7 @@ population_summary <- bind_rows(
     )
 ```
 
-## Figure X: Genetic impact on CpGs in 1KGP cohort
+## Genetic impact on CpGs in 1KGP cohort
 
 Below we make the facets for the main-text figure.
 
@@ -356,10 +581,20 @@ ggsave(
     units = "in", 
     dpi = 600
 )
+
+ggsave(
+    filename = here("figures", "1kgp", "percent-three_cartegories.png"),
+    plot = figure_three_cat, 
+    device = "png", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
 figure_three_cat
 ```
 
-![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-7-1.png)
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-10-1.png)
 
 The next figure **explores homozygous variants** and their impact on CpG
 destruction and gain. The x-axis shows the percentage of CpGs destroyed
@@ -445,10 +680,20 @@ ggsave(
     units = "in", 
     dpi = 600
 )
+
+ggsave(
+    filename = here("figures", "1kgp", "pct-hom_destroy_gain.png"),
+    plot = figure_pct_hom_destroy_gain, 
+    device = "png", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
 figure_pct_hom_destroy_gain
 ```
 
-![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-8-1.png)
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-11-1.png)
 
 Here we calculate the ratio between the number of heterozyous
 confounding and non-confounding CpGs. This enables us to control `slope`
@@ -533,10 +778,20 @@ ggsave(
     units = "in", 
     dpi = 600
 )
+
+ggsave(
+    filename = here("figures", "1kgp", "het-retained-masked-ratio.png"),
+    plot = figure_het_retained_removed, 
+    device = "png", 
+    width = 8,
+    height = 8, 
+    units = "in", 
+    dpi = 600
+)
 figure_het_retained_removed
 ```
 
-![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-9-1.png)
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-12-1.png)
 
 ## CpG sharing within the 1KGP cohort
 
@@ -575,6 +830,13 @@ label_spectrum <- function(df, column, label) {
 nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
 out_dir <- here("results", "cohort", "tables")
 
+hg38_cpgs <- read_tsv(
+    here("dataset", "1kGP_NYGC_highCov", "GRCh38_full_analysis_set_plus_decoy_hla.cpg.bed.gz"),
+    col_names = c("chrom", "start", "end"),
+    show_col_types = FALSE,
+    num_threads = 4
+)
+
 sites <- vroom::vroom(
     file.path(nygc, "1kgp_cpgset.tsv.gz"),
     col_select = c(
@@ -606,6 +868,98 @@ lost <- vroom::vroom(
 ) |>
     count(count, name = "n_sites") |>
     arrange(count)
+```
+
+Obtain some cohort statistics/counts.
+
+- Deciles
+  - All observed CpGs
+  - Variable CpGs (including GRCh38)
+  - De novo only
+- GRCh38 reference CpG statistics - easy number to anchor on
+  - Number of CpGs shared by the whole cohort
+  - Number of CpGs where at least one individual is missing the CpG
+
+``` r
+# All CpGs: Deciles
+df_cpg_deciles_1kgp <- sites |>
+  mutate(
+    decile = cut(
+      count / NIND,
+      breaks = seq(0, 1, by = 0.1),
+      include.lowest = TRUE,
+      right = TRUE,
+      labels = sprintf("%d–%d%%", seq(0, 90, by = 10), seq(10, 100, by = 10))
+    )
+  ) |>
+  count(decile, name = "n_cpgs", .drop = FALSE) |>
+  mutate(pct_of_cpgs = n_cpgs / sum(n_cpgs) * 100)
+
+df_cpg_deciles_1kgp |>
+    write_csv(
+        here("tables", "1kgp", "deciles_all_observed_cpgs.csv")
+    )
+
+# % of reference CpGs that are shared by all participants
+pct_ref_cpgs_shared_by_all <- sites |>
+    inner_join(hg38_cpgs) |>
+    filter(count == NIND) |>
+    nrow() / REF_CPG * 100
+```
+
+    Joining with `by = join_by(chrom, start)`
+
+``` r
+# % of reference CpGs where at least one participant is missing it
+pct_ref_missing_at_least_one <- 100 - pct_ref_cpgs_shared_by_all
+
+# Number of variable Cpgs (GRCh38 and de novo)
+df_variable_cpg_1kgp <- sites |>
+    filter_out(count == NIND)
+
+df_variable_cpg_deciles_1kgp <- df_variable_cpg_1kgp |>
+  mutate(
+    decile = cut(
+      count / NIND,
+      breaks = seq(0, 1, by = 0.1),
+      include.lowest = TRUE,
+      right = TRUE,
+      labels = sprintf("%d–%d%%", seq(0, 90, by = 10), seq(10, 100, by = 10))
+    )
+  ) |>
+  count(decile, name = "n_cpgs", .drop = FALSE) |>
+  mutate(pct_of_cpgs = n_cpgs / sum(n_cpgs) * 100)
+
+df_variable_cpg_deciles_1kgp |>
+    write_csv(
+        here("tables", "1kgp", "deciles_variable_cpgs_hg38_included.csv")
+    )
+
+# Number of de novo CpGs not observed in Hg38
+df_de_novo_cpg_1kgp <- sites |>
+    anti_join(hg38_cpgs)
+```
+
+    Joining with `by = join_by(chrom, start)`
+
+``` r
+df_de_novo_cpg_deciles_1kgp <- df_de_novo_cpg_1kgp |>
+  mutate(
+    decile = cut(
+      count / NIND,
+      breaks = seq(0, 1, by = 0.1),
+      include.lowest = TRUE,
+      right = TRUE,
+      labels = sprintf("%d–%d%%", seq(0, 90, by = 10), seq(10, 100, by = 10))
+    )
+  ) |>
+  count(decile, name = "n_cpgs", .drop = FALSE) |>
+  mutate(pct_of_cpgs = n_cpgs / sum(n_cpgs) * 100)
+
+df_de_novo_cpg_deciles_1kgp |>
+    write_csv(
+        here("tables", "1kgp", "deciles_denovo_cpgs_only.csv")
+    )
 ```
 
 Filter the aggregate table for CpG subsets for plotting.
@@ -811,7 +1165,17 @@ ggsave(
     units = "in", 
     dpi = 600
 )
+
+ggsave(
+    filename = here("figures", "1kgp", "diff-median-union.png"),
+    plot = figure_union, 
+    device = "png", 
+    width = 8,
+    height = 3, 
+    units = "in", 
+    dpi = 600
+)
 figure_union
 ```
 
-![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-14-1.png)
+![](cohort_cpg_content_files/figure-commonmark/unnamed-chunk-18-1.png)

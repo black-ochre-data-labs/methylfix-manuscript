@@ -585,6 +585,16 @@ ggsave(
     units = "in",
     dpi = 600
 )
+
+ggsave(
+    here("figures", "extract-comparison", "extract-inclusion-table.png"),
+    plot = figure_extract_incl,
+    device = "png",
+    height = 10,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
 figure_extract_incl
 ```
 
@@ -611,6 +621,23 @@ points <- calls |>
         class_label = factor(class_label, levels = panel_b_classes),
         substitution = factor(substitution, levels = sub_levels)
     )
+
+# Medians
+points |>
+    summarise(
+        beta_mean = mean(beta_a1),
+        beta_median = median(beta_a1),
+        .by = c(flavour, substitution)
+    ) |>
+    write_csv(here("tables", "extraction-comparison", "median-methylation-problem-sites.csv"))
+
+points |>
+    summarise(
+        beta_mean = mean(beta_a1),
+        beta_median = median(beta_a1),
+        .by = c(flavour)
+    ) |>
+    write_csv(here("tables", "extraction-comparison", "median-methylation-problem-sites-by_type.csv"))
 
 chrom_median <- control$chromosome_median_beta_a1
 
@@ -673,6 +700,16 @@ ggsave(
     here("figures", "extract-comparison", "methylation_at_problem_sites.rds.pdf"),
     plot = figure_meth_at_prob_sites,
     device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_problem_sites.rds.png"),
+    plot = figure_meth_at_prob_sites,
+    device = "png",
     height = 5,
     width = 10,
     units = "in",
@@ -770,6 +807,16 @@ ggsave(
     here("figures", "extract-comparison", "methylation_at_valid_sites.pdf"),
     plot = figure_meth_at_valid_sites,
     device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_valid_sites.png"),
+    plot = figure_meth_at_valid_sites,
+    device = "png",
     height = 5,
     width = 10,
     units = "in",
@@ -896,6 +943,16 @@ ggsave(
     here("figures", "extract-comparison", "coverage_check.pdf"),
     plot = figure_coverage_check,
     device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in", 
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "coverage_check.png"),
+    plot = figure_coverage_check,
+    device = "png",
     height = 5,
     width = 10,
     units = "in", 
@@ -1401,6 +1458,16 @@ ggsave(
     here("figures", "extract-comparison", "check_reads_at_het_cpgs.pdf"),
     plot = figure_het_check,
     device = "pdf",
+    height = 8,
+    width = 8,
+    units = "in", 
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "check_reads_at_het_cpgs.png"),
+    plot = figure_het_check,
+    device = "png",
     height = 8,
     width = 8,
     units = "in", 

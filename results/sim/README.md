@@ -75,7 +75,7 @@ head(bedgraphs$a1) |>
     fn_gt_md()
 ```
 
-<div id="jcyzsbousz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="drtwqrixns" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **start** | **end** | **beta** | **coverage** |
@@ -104,7 +104,7 @@ head(snps) |>
     fn_gt_md()
 ```
 
-<div id="fffvuyesnp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="nyekoxvmjm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id**      | **chrom** | **pos** | **ref** | **alt** |
@@ -143,7 +143,7 @@ head(expected) |>
     fn_gt_md()
 ```
 
-<div id="jxjhhzzdrf" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="haemcbsndh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** |
@@ -205,7 +205,7 @@ head(cpg) |>
     fn_gt_md()
 ```
 
-<div id="qihhmziaos" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ousastxxrw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **beta_a1** | **coverage_a1** | **called_a1** | **beta_a2** | **coverage_a2** | **called_a2** |
@@ -277,7 +277,7 @@ class_summary |>
     fn_gt_md()
 ```
 
-<div id="ajbhhkiqgd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="qzuhlkpjak" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **class_label** | **class_order** | **n_expect** | **n_planted** | **expected_inclusion** | **n_called_a1** | **n_called_a2** | **n_mismatch_a1** | **n_mismatch_a2** | **median_coverage_a1** | **median_coverage_a2** | **median_beta_a1** | **median_beta_a2** |
@@ -333,7 +333,7 @@ substitutions |>
     fn_gt_md()
 ```
 
-<div id="cwbngusfzs" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="dffbjcambr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **substitution** | **n_called_a1** | **n_called_a2** | **median_beta_a1** | **median_coverage_a1** | **class_label** | **class_order** |
@@ -401,7 +401,7 @@ control |>
     fn_gt_md()
 ```
 
-<div id="grpnvnivuq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ecgubyuvey" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **n_sites** | **pearson_r** | **median_abs_delta** | **n_disagree** | **n_eligible** | **seed** | **window_bp** | **chromosome_median_beta_a1** |
@@ -527,6 +527,16 @@ ggsave(
     units = "in",
     dpi = 600
 )
+
+ggsave(
+    here("figures", "extract-comparison", "extract-inclusion-table.png"),
+    plot = figure_extract_incl,
+    device = "png",
+    height = 10,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
 figure_extract_incl
 ```
 
@@ -615,6 +625,16 @@ ggsave(
     here("figures", "extract-comparison", "methylation_at_problem_sites.rds.pdf"),
     plot = figure_meth_at_prob_sites,
     device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_problem_sites.rds.png"),
+    plot = figure_meth_at_prob_sites,
+    device = "png",
     height = 5,
     width = 10,
     units = "in",
@@ -711,6 +731,16 @@ ggsave(
     here("figures", "extract-comparison", "methylation_at_valid_sites.pdf"),
     plot = figure_meth_at_valid_sites,
     device = "pdf",
+    height = 5,
+    width = 10,
+    units = "in",
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "methylation_at_valid_sites.png"),
+    plot = figure_meth_at_valid_sites,
+    device = "png",
     height = 5,
     width = 10,
     units = "in",
@@ -861,6 +891,15 @@ ggsave(
     for '≥ 10' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
 
 ``` r
+ggsave(
+    here("figures", "extract-comparison", "coverage_check.png"),
+    plot = figure_coverage_check,
+    device = "png",
+    height = 5,
+    width = 10,
+    units = "in", 
+    dpi = 600
+)
 figure_coverage_check
 ```
 
@@ -1071,7 +1110,7 @@ head(sites) |>
     fn_gt_md()
 ```
 
-<div id="fwlbcbreqh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="yudwsqbkme" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **chrom_snp** | **pos_snp** | **ref_snp** | **alt_snp** | **gt** | **truth_gt** | **expected_snp_class_snp** | **notes** | **group** | **c_pos** | **g_pos** | **group_label** |
@@ -1160,7 +1199,7 @@ head(reads) |>
     fn_gt_md()
 ```
 
-<div id="fjnfzacjno" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="unshemowto" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **pos** | **ref_base** | **base** | **name** | **flag** | **strand** | **haplotype** |
@@ -1220,7 +1259,7 @@ head(both) |>
     fn_gt_md()
 ```
 
-<div id="psztsxsdhc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="cqmbecmylc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **unmethylated** | **methylated** |
@@ -1264,7 +1303,7 @@ head(ot_totals) |>
     fn_gt_md()
 ```
 
-<div id="yoolypxhnz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="budijqpkcl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_A** | **ot_C** | **ot_G** | **ot_T** |
@@ -1297,7 +1336,7 @@ head(ot_alt_hap) |>
     fn_gt_md()
 ```
 
-<div id="gdlkjuwqce" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="wfliphwnom" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1353,7 +1392,7 @@ head(site_table) |>
     fn_gt_md()
 ```
 
-<div id="rlibwqmyer" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="uswepuxyiy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **c_pos** | **ref** | **alt** | **gt** | **group** | **group_label** | **rec_m** | **rec_um** | **bed_m** | **bed_um** | **match** | **called_a2** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1397,7 +1436,7 @@ summary |>
     fn_gt_md()
 ```
 
-<div id="pynznsaqfi" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="torojiyiho" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **group** | **group_label** | **n_sites** | **n_match** | **n_called_a1** | **n_called_a2** | **n_with_excluded_alt** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_alt_hap2** |
@@ -1467,6 +1506,16 @@ ggsave(
     here("figures", "extract-comparison", "check_reads_at_het_cpgs.pdf"),
     plot = figure_het_check,
     device = "pdf",
+    height = 8,
+    width = 8,
+    units = "in", 
+    dpi = 600
+)
+
+ggsave(
+    here("figures", "extract-comparison", "check_reads_at_het_cpgs.png"),
+    plot = figure_het_check,
+    device = "png",
     height = 8,
     width = 8,
     units = "in", 

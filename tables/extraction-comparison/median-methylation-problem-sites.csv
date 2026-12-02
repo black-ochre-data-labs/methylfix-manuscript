@@ -1,0 +1,11 @@
+flavour,substitution,beta_mean,beta_median
+Homozygous,C>T,14.11111111111111,0
+Homozygous,C>A,36.77777777777778,44
+Homozygous,C>G,7.142857142857142,0
+Homozygous,G>A,14.75,14
+Homozygous,G>T,14.125,0
+Homozygous,G>C,14.25,0
+Heterozygous,C>T,30.46153846153846,33
+Heterozygous,G>A,27.583333333333336,18.5
+Heterozygous,G>T,41.72727272727273,37
+Heterozygous,G>C,45.083333333333336,38.5

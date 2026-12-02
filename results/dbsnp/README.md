@@ -343,6 +343,15 @@ ggsave(
     dpi = 600
 )
 
+ggsave(
+    filename = here("figures", "dbSNP", "methylfix_keep_dbSNP_drop.png"),
+    plot = figure_keep_drop_mf_dbSNP,
+    device = "png",
+    height = 5,
+    width = 4,
+    units = "in", 
+    dpi = 600
+)
 figure_keep_drop_mf_dbSNP
 ```
 
@@ -428,6 +437,16 @@ ggsave(
     filename = here("figures", "dbSNP", "pct_hets_masked_dbSNP.pdf"),
     plot = figure_pct_hets_masked_dbSNP,
     device = "pdf",
+    height = 5,
+    width = 4,
+    units = "in", 
+    dpi = 600
+)
+
+ggsave(
+    filename = here("figures", "dbSNP", "pct_hets_masked_dbSNP.png"),
+    plot = figure_pct_hets_masked_dbSNP,
+    device = "png",
     height = 5,
     width = 4,
     units = "in", 
