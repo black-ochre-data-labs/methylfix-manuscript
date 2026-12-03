@@ -316,7 +316,7 @@ cpgs_impacted_avg_stats |>
     as_raw_html()
 ```
 
-<div id="ddbdfdwthl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ytapznminv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | measure | values | description |
@@ -355,7 +355,7 @@ Breaking things down by population.
     as_raw_html()
 ```
 
-<div id="iscrujdykw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="fesixpfvgn" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | superpopulation | n | n_impacted_mean | n_impacted_median | n_unquantifiable_mean | n_unquantifiable_median | n_quantifiable_absent_mean | n_quantifiable_absent_median | pct_impacted_mean | pct_impacted_median | pct_unquantifiable_mean | pct_unquantifiable_median | pct_quantifiable_absent_mean | pct_quantifiable_absent_median |
@@ -591,8 +591,8 @@ figure_three_cat <- sample_metrics |>
         alpha = 0.85
     ) +
     facet_wrap(vars(header), nrow = 1) +
-    scale_colour_manual(values = pal_superpopulation, guide = "none") +
-    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    # scale_colour_manual(values = pal_superpopulation, guide = "none") +
+    scale_fill_manual(values = pal_superpopulation) +
     scale_y_continuous(
         limits = c(0, 5),
         breaks = breaks_pretty(n = 5), 
@@ -600,7 +600,15 @@ figure_three_cat <- sample_metrics |>
     ) +
     labs(
         y = "Percent of\nreference CpGs\n",
-        x = NULL
+        x = NULL,
+        fill = "Superpopulation"
+    ) +
+    guides(
+        fill = guide_legend(
+            nrow = 2, 
+            byrow = TRUE,
+            override.aes = list(size = 5)
+        )
     ) +
     theme_classic() +
     theme(
@@ -610,6 +618,10 @@ figure_three_cat <- sample_metrics |>
         
         strip.text = element_text(size = 14),
         strip.background = element_blank(),
+        
+        legend.title = element_text(size = 16),
+        legend.text = element_text(size = 14),
+        legend.position = "bottom"
     )
 
 saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
@@ -654,7 +666,7 @@ sample_metrics_copy |>
     as_raw_html()
 ```
 
-<div id="tzgkdvbmvp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="tkzmfigwnk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | n | n_hom_created_mean | n_hom_created_median | n_hom_destroyed_mean | n_hom_destroyed_median |
@@ -698,7 +710,7 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         colour = "grey20",
         stroke = 0.2
     ) +
-    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    scale_fill_manual(values = pal_superpopulation) +
     scale_x_continuous(
         name = "CpGs destroyed (%)",
         labels = label_number(accuracy = 0.01, drop0trailing = TRUE),
@@ -713,8 +725,9 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         limits = c(0.5, 1),
         expand = expansion(mult = 0.01)
     ) +
+    labs(fill = "Superpopulation") +
     guides(
-        color = guide_legend(
+        fill = guide_legend(
             nrow = 2, 
             byrow = TRUE,
             override.aes = list(size = 5)
@@ -793,7 +806,7 @@ figure_het_retained_removed <- sample_metrics |>
         colour = "grey20",
         stroke = 0.2
     ) +
-    scale_fill_manual(values = pal_superpopulation, guide = "none") +
+    scale_fill_manual(values = pal_superpopulation) +
     scale_x_continuous(
         name = "Retained non-conf. CpGs (x10<sup>3</sup>)",
         limits = c(40e3, 80e3),
@@ -807,9 +820,10 @@ figure_het_retained_removed <- sample_metrics |>
         breaks = breaks_pretty(n = 4),
         expand = expansion(mult = 0.05)
     ) +
+    labs(fill = "Superpopulation") +
     theme_classic() +
     guides(
-        color = guide_legend(
+        fill = guide_legend(
             nrow = 2, 
             byrow = TRUE,
             override.aes = list(size = 5)
@@ -1022,7 +1036,7 @@ list(
     as_raw_html()
 ```
 
-<div id="ulavvonuio" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="epsjhnpbdx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Group    | decile  |   n_cpgs | pct_of_cpgs |
@@ -1136,7 +1150,7 @@ totals |>
     as_raw_html()
 ```
 
-<div id="sqlukjhgza" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="bgcslwbtle" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Desc.                   |    Count |
