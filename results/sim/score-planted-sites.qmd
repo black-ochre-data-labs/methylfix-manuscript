@@ -216,7 +216,7 @@ the genetic variant.
 
 > Expectation: Planted sites with `should_quantify = False` should not appear in
 the `methylfix` modified genome. How these same planted sites behave in the
-default analysis will vary.
+default analysis will vary depending no the type of SNP.
 
 ## Data processing
 
@@ -479,9 +479,9 @@ inclusion as that is what we're trying to show - `methylfix` handles the
 scenarios that a default run does not.
 
 ```{r visualisation setup}
-#| fig-height: 12
-#| fig-width: 10
-#| dpi: 300
+#| fig-height: 8
+#| fig-width: 8
+#| dpi: 600
 gt_class_het <- c("het_existing_nc", "het_existing_cf", "denovo_nc", "denovo_cf", "offset")
 gt_class_phase <- c("phased_nc", "phased_flank", "stagger", "unphased")
 
@@ -606,9 +606,9 @@ This figure shows the methylation values at CpGs that don't exist in the sample
 (but do exist in the reference), or are heterozygous in the sample and confounded.
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 5
 #| fig-width: 10
-#| dpi: 300
+#| dpi: 600
 panel_b_classes <- c(
     "Destroyed",
     "Existing CpG confounding"
@@ -693,6 +693,7 @@ figure_meth_at_prob_sites <- points |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
+        legend.position = "bottom",
         
         strip.text.x = element_text(size = 16)
     )
@@ -726,9 +727,9 @@ Checking what DNAm looks like at CpGs that should be extracted and measured.
 Expectation is the average methylation is around 50%.
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 5
 #| fig-width: 10
-#| dpi: 300
+#| dpi: 600
 ids_keep <- c(
     "hom_create",
     "hom_both_create",
@@ -798,10 +799,13 @@ figure_meth_at_valid_sites <- points_ok |>
     theme(
         axis.title = element_text(size = 16),
         axis.text = element_text(size = 14),
+        
         strip.background = element_blank(),
         strip.text = element_text(colour = "black", size = 16),
+        
         legend.title = element_text(size = 16),
-        legend.text = element_text(size = 14)
+        legend.text = element_text(size = 14),
+        legend.position = "bottom"
     )
 
 saveRDS(figure_meth_at_valid_sites, here("figures", "extract-comparison", "methylation_at_valid_sites.rds"))
@@ -843,8 +847,8 @@ reporting here.
 conditions as the same BAM is used between analyses.
 
 ```{r}
-#| fig-height: 12
-#| fig-width: 10
+#| fig-height: 8
+#| fig-width: 8
 #| dpi: 300
 coverage_floor_summary <- calls |>
     select(
@@ -1401,9 +1405,9 @@ summary |>
 Now we visualise the results.
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 10
 #| fig-width: 10
-#| dpi: 300
+#| dpi: 600
 
 # checks
 ca <- site_table |> filter(group == "het_ca")

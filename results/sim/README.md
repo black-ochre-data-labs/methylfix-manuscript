@@ -46,7 +46,8 @@ extracted (i.e. quantified) based on the impact of the genetic variant.
 
 > Expectation: Planted sites with `should_quantify = False` should not
 > appear in the `methylfix` modified genome. How these same planted
-> sites behave in the default analysis will vary.
+> sites behave in the default analysis will vary depending no the type
+> of SNP.
 
 ## Data processing
 
@@ -75,7 +76,7 @@ head(bedgraphs$a1) |>
     fn_gt_md()
 ```
 
-<div id="drtwqrixns" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="gjgcviwmfq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **start** | **end** | **beta** | **coverage** |
@@ -104,7 +105,7 @@ head(snps) |>
     fn_gt_md()
 ```
 
-<div id="nyekoxvmjm" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="xrweolddts" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id**      | **chrom** | **pos** | **ref** | **alt** |
@@ -143,7 +144,7 @@ head(expected) |>
     fn_gt_md()
 ```
 
-<div id="haemcbsndh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="jukvyjcntb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** |
@@ -195,17 +196,12 @@ ignore <- list(ignore, ignore_a1, ignore_a2) |>
         beta_a2 = NA_real_, 
         coverage_a2 = NA_real_
     )
-```
 
-    Joining with `by = join_by(scenario_id)`
-    Joining with `by = join_by(scenario_id)`
-
-``` r
 head(cpg) |>
     fn_gt_md()
 ```
 
-<div id="ousastxxrw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="tnyfafbvzq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **beta_a1** | **coverage_a1** | **called_a1** | **beta_a2** | **coverage_a2** | **called_a2** |
@@ -277,7 +273,7 @@ class_summary |>
     fn_gt_md()
 ```
 
-<div id="qzuhlkpjak" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="jnponaqrrh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **class_label** | **class_order** | **n_expect** | **n_planted** | **expected_inclusion** | **n_called_a1** | **n_called_a2** | **n_mismatch_a1** | **n_mismatch_a2** | **median_coverage_a1** | **median_coverage_a2** | **median_beta_a1** | **median_beta_a2** |
@@ -333,7 +329,7 @@ substitutions |>
     fn_gt_md()
 ```
 
-<div id="dffbjcambr" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="inldfcpupd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **substitution** | **n_called_a1** | **n_called_a2** | **median_beta_a1** | **median_coverage_a1** | **class_label** | **class_order** |
@@ -401,7 +397,7 @@ control |>
     fn_gt_md()
 ```
 
-<div id="ecgubyuvey" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="rwytzvxdez" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **n_sites** | **pearson_r** | **median_abs_delta** | **n_disagree** | **n_eligible** | **seed** | **window_bp** | **chromosome_median_beta_a1** |
@@ -564,6 +560,23 @@ points <- calls |>
         substitution = factor(substitution, levels = sub_levels)
     )
 
+# Medians
+points |>
+    summarise(
+        beta_mean = mean(beta_a1),
+        beta_median = median(beta_a1),
+        .by = c(flavour, substitution)
+    ) |>
+    write_csv(here("tables", "extraction-comparison", "median-methylation-problem-sites.csv"))
+
+points |>
+    summarise(
+        beta_mean = mean(beta_a1),
+        beta_median = median(beta_a1),
+        .by = c(flavour)
+    ) |>
+    write_csv(here("tables", "extraction-comparison", "median-methylation-problem-sites-by_type.csv"))
+
 chrom_median <- control$chromosome_median_beta_a1
 
 figure_meth_at_prob_sites <- points |>
@@ -616,6 +629,7 @@ figure_meth_at_prob_sites <- points |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
+        legend.position = "bottom",
         
         strip.text.x = element_text(size = 16)
     )
@@ -720,10 +734,13 @@ figure_meth_at_valid_sites <- points_ok |>
     theme(
         axis.title = element_text(size = 16),
         axis.text = element_text(size = 14),
+        
         strip.background = element_blank(),
         strip.text = element_text(colour = "black", size = 16),
+        
         legend.title = element_text(size = 16),
-        legend.text = element_text(size = 14)
+        legend.text = element_text(size = 14),
+        legend.position = "bottom"
     )
 
 saveRDS(figure_meth_at_valid_sites, here("figures", "extract-comparison", "methylation_at_valid_sites.rds"))
@@ -870,27 +887,7 @@ ggsave(
     units = "in", 
     dpi = 600
 )
-```
 
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 1' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 5' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 10' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 1' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 5' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-    Warning in grid.Call.graphics(C_text, as.graphicsAnnot(x$label), x$x, x$y, :
-    for '≥ 10' in 'mbcsToSbcs': >= substituted for ≥ (U+2265)
-
-``` r
 ggsave(
     here("figures", "extract-comparison", "coverage_check.png"),
     plot = figure_coverage_check,
@@ -1110,7 +1107,7 @@ head(sites) |>
     fn_gt_md()
 ```
 
-<div id="yudwsqbkme" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="txvnbcbmqz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **chrom_snp** | **pos_snp** | **ref_snp** | **alt_snp** | **gt** | **truth_gt** | **expected_snp_class_snp** | **notes** | **group** | **c_pos** | **g_pos** | **group_label** |
@@ -1199,7 +1196,7 @@ head(reads) |>
     fn_gt_md()
 ```
 
-<div id="unshemowto" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="dhoxrrkaqa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **pos** | **ref_base** | **base** | **name** | **flag** | **strand** | **haplotype** |
@@ -1259,7 +1256,7 @@ head(both) |>
     fn_gt_md()
 ```
 
-<div id="cqmbecmylc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="kbcprqgqdt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **unmethylated** | **methylated** |
@@ -1303,7 +1300,7 @@ head(ot_totals) |>
     fn_gt_md()
 ```
 
-<div id="budijqpkcl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ukrubnrxux" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_A** | **ot_C** | **ot_G** | **ot_T** |
@@ -1336,7 +1333,7 @@ head(ot_alt_hap) |>
     fn_gt_md()
 ```
 
-<div id="wfliphwnom" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="pyxxejpptv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1392,7 +1389,7 @@ head(site_table) |>
     fn_gt_md()
 ```
 
-<div id="uswepuxyiy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ntfmudssxk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **c_pos** | **ref** | **alt** | **gt** | **group** | **group_label** | **rec_m** | **rec_um** | **bed_m** | **bed_um** | **match** | **called_a2** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1436,7 +1433,7 @@ summary |>
     fn_gt_md()
 ```
 
-<div id="torojiyiho" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="rgiafmknnq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **group** | **group_label** | **n_sites** | **n_match** | **n_called_a1** | **n_called_a2** | **n_with_excluded_alt** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_alt_hap2** |
