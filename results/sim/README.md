@@ -76,7 +76,7 @@ head(bedgraphs$a1) |>
     fn_gt_md()
 ```
 
-<div id="gjgcviwmfq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="liickxfsoa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **start** | **end** | **beta** | **coverage** |
@@ -105,7 +105,7 @@ head(snps) |>
     fn_gt_md()
 ```
 
-<div id="xrweolddts" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ruxsdykulp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id**      | **chrom** | **pos** | **ref** | **alt** |
@@ -144,7 +144,7 @@ head(expected) |>
     fn_gt_md()
 ```
 
-<div id="jukvyjcntb" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="aaxjtcbchc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** |
@@ -201,7 +201,7 @@ head(cpg) |>
     fn_gt_md()
 ```
 
-<div id="tnyfafbvzq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="zpdwfcztmy" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **beta_a1** | **coverage_a1** | **called_a1** | **beta_a2** | **coverage_a2** | **called_a2** |
@@ -273,7 +273,7 @@ class_summary |>
     fn_gt_md()
 ```
 
-<div id="jnponaqrrh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="rbewnqcxbx" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **class_label** | **class_order** | **n_expect** | **n_planted** | **expected_inclusion** | **n_called_a1** | **n_called_a2** | **n_mismatch_a1** | **n_mismatch_a2** | **median_coverage_a1** | **median_coverage_a2** | **median_beta_a1** | **median_beta_a2** |
@@ -329,7 +329,7 @@ substitutions |>
     fn_gt_md()
 ```
 
-<div id="inldfcpupd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="vyutmwmrld" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **class_id** | **substitution** | **n_called_a1** | **n_called_a2** | **median_beta_a1** | **median_coverage_a1** | **class_label** | **class_order** |
@@ -397,7 +397,7 @@ control |>
     fn_gt_md()
 ```
 
-<div id="rwytzvxdez" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="czqzpsenoh" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **n_sites** | **pearson_r** | **median_abs_delta** | **n_disagree** | **n_eligible** | **seed** | **window_bp** | **chromosome_median_beta_a1** |
@@ -499,7 +499,7 @@ figure_extract_incl <- inclusion |>
         fill = "Sites differing from\nexpected\ninclusion/exclusion (%)"
     ) +
     guides(
-        fill = guide_legend(nrow = 1, byrow = TRUE)
+        fill = guide_legend(nrow = 2, byrow = TRUE)
     ) +
     theme_void() +
     theme(
@@ -1107,7 +1107,7 @@ head(sites) |>
     fn_gt_md()
 ```
 
-<div id="txvnbcbmqz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="hvvgzmljiq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **end** | **present_hap1** | **present_hap2** | **should_quantify** | **expected_snp_class** | **flavour** | **has_cpg** | **record_type** | **class_id** | **pos** | **ref** | **alt** | **substitution** | **chrom_snp** | **pos_snp** | **ref_snp** | **alt_snp** | **gt** | **truth_gt** | **expected_snp_class_snp** | **notes** | **group** | **c_pos** | **g_pos** | **group_label** |
@@ -1196,7 +1196,7 @@ head(reads) |>
     fn_gt_md()
 ```
 
-<div id="dhoxrrkaqa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="wnzmdqtrwo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **chrom** | **pos** | **ref_base** | **base** | **name** | **flag** | **strand** | **haplotype** |
@@ -1256,7 +1256,7 @@ head(both) |>
     fn_gt_md()
 ```
 
-<div id="kbcprqgqdt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="yeszikhrrd" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **unmethylated** | **methylated** |
@@ -1300,7 +1300,7 @@ head(ot_totals) |>
     fn_gt_md()
 ```
 
-<div id="ukrubnrxux" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="hfnerzyges" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_A** | **ot_C** | **ot_G** | **ot_T** |
@@ -1333,7 +1333,7 @@ head(ot_alt_hap) |>
     fn_gt_md()
 ```
 
-<div id="pyxxejpptv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="upntaosapt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1389,7 +1389,7 @@ head(site_table) |>
     fn_gt_md()
 ```
 
-<div id="ntfmudssxk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="mfxfcamipe" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **scenario_id** | **chrom** | **start** | **c_pos** | **ref** | **alt** | **gt** | **group** | **group_label** | **rec_m** | **rec_um** | **bed_m** | **bed_um** | **match** | **called_a2** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_a_hap1** | **ot_a_hap2** | **ot_g_hap1** | **ot_g_hap2** |
@@ -1433,7 +1433,7 @@ summary |>
     fn_gt_md()
 ```
 
-<div id="rgiafmknnq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="jwwrkgmcqg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | **group** | **group_label** | **n_sites** | **n_match** | **n_called_a1** | **n_called_a2** | **n_with_excluded_alt** | **ot_a** | **ot_c** | **ot_g** | **ot_t** | **ot_alt_hap2** |

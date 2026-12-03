@@ -563,7 +563,7 @@ figure_extract_incl <- inclusion |>
         fill = "Sites differing from\nexpected\ninclusion/exclusion (%)"
     ) +
     guides(
-        fill = guide_legend(nrow = 1, byrow = TRUE)
+        fill = guide_legend(nrow = 2, byrow = TRUE)
     ) +
     theme_void() +
     theme(
