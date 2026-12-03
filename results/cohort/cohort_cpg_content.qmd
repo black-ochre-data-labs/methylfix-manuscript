@@ -400,7 +400,7 @@ Breaking things down by population.
 The figure below shows the percentage of CpGs that are impacted by genetic variants.
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 4
 #| fig-width: 10
 #| dpi: 600
 fig_impacted <- sample_metrics |>
@@ -568,7 +568,7 @@ Extension of the figure above, we show the percentage of impacted CpGs alongside
 unquantifiable CpGs and quantifiable yet absent CpGs (relative to hg38).
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 5
 #| fig-width: 10
 #| dpi: 600
 figure_three_cat <- sample_metrics |>
@@ -630,8 +630,7 @@ figure_three_cat <- sample_metrics |>
     ) +
     labs(
         y = "Percent of\nreference CpGs\n",
-        x = NULL, 
-        tag = "A"
+        x = NULL
     ) +
     theme_classic() +
     theme(
@@ -641,8 +640,6 @@ figure_three_cat <- sample_metrics |>
         
         strip.text = element_text(size = 14),
         strip.background = element_blank(),
-        
-        plot.tag = element_text(face = "bold", size = 14),
     )
 
 saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
@@ -694,8 +691,8 @@ have a proportional amount created. Points above the abline show a net-gain in
 CpGs, with the opposite true for below the line.
 
 ```{r}
-#| fig-height: 12
-#| fig-width: 10
+#| fig-height: 8
+#| fig-width: 8
 #| dpi: 600
 hom_limits <- range(
     sample_metrics$pct_hom_created,
@@ -738,7 +735,6 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         limits = c(0.5, 1),
         expand = expansion(mult = 0.01)
     ) +
-    labs(tag = "B") +
     guides(
         color = guide_legend(
             nrow = 2, 
@@ -753,12 +749,7 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
-        legend.position = "bottom",
-        
-        plot.tag = element_text(face = "bold", size = 14),
-        
-        # panel.grid.major.y = element_line(linetype = "solid", linewidth = 0.1),
-        # panel.grid.major.x = element_line(linetype = "solid", linewidth = 0.1)
+        legend.position = "bottom"
     )
 
 saveRDS(object = figure_pct_hom_destroy_gain, file = here("figures", "1kgp", "pct-hom_destroy_gain.rds"))
@@ -797,8 +788,8 @@ the abline. If they deviate one way or the other, then they have a ratio of
 removed / retained heterozygous CpGs that deviates from the cohort average.
 
 ```{r}
-#| fig-height: 12
-#| fig-width: 10
+#| fig-height: 8
+#| fig-width: 8
 #| dpi: 600
 # Ratio between confounding hets and non-confounding hets
 fold <- cohort_median("n_het_confounding") / cohort_median("n_kept_hets")
@@ -838,7 +829,6 @@ figure_het_retained_removed <- sample_metrics |>
         breaks = breaks_pretty(n = 4),
         expand = expansion(mult = 0.05)
     ) +
-    labs(tag = "C") +
     theme_classic() +
     guides(
         color = guide_legend(
@@ -854,9 +844,7 @@ figure_het_retained_removed <- sample_metrics |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
-        legend.position = "bottom",
-        
-        plot.tag = element_text(size = 14, face = "bold")
+        legend.position = "bottom"
     )
 
 saveRDS(object = figure_het_retained_removed, file = here("figures", "1kgp", "het-retained-masked-ratio.rds"))
@@ -1142,7 +1130,7 @@ The figure below shows the median sample count (white circle) and the number of
 unique CpGs (union) belonging to each classification (y-axis).
 
 ```{r}
-#| fig-height: 12
+#| fig-height: 4
 #| fig-width: 10
 #| dpi: 600
 medians <- sample_metrics |>

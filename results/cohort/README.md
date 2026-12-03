@@ -316,7 +316,7 @@ cpgs_impacted_avg_stats |>
     as_raw_html()
 ```
 
-<div id="jbpaesyobq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ddbdfdwthl" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | measure | values | description |
@@ -355,7 +355,7 @@ Breaking things down by population.
     as_raw_html()
 ```
 
-<div id="fndmkbvgyt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="iscrujdykw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | superpopulation | n | n_impacted_mean | n_impacted_median | n_unquantifiable_mean | n_unquantifiable_median | n_quantifiable_absent_mean | n_quantifiable_absent_median | pct_impacted_mean | pct_impacted_median | pct_unquantifiable_mean | pct_unquantifiable_median | pct_quantifiable_absent_mean | pct_quantifiable_absent_median |
@@ -600,8 +600,7 @@ figure_three_cat <- sample_metrics |>
     ) +
     labs(
         y = "Percent of\nreference CpGs\n",
-        x = NULL, 
-        tag = "A"
+        x = NULL
     ) +
     theme_classic() +
     theme(
@@ -611,8 +610,6 @@ figure_three_cat <- sample_metrics |>
         
         strip.text = element_text(size = 14),
         strip.background = element_blank(),
-        
-        plot.tag = element_text(face = "bold", size = 14),
     )
 
 saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
@@ -657,7 +654,7 @@ sample_metrics_copy |>
     as_raw_html()
 ```
 
-<div id="bgkhbctqey" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="tzgkdvbmvp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | n | n_hom_created_mean | n_hom_created_median | n_hom_destroyed_mean | n_hom_destroyed_median |
@@ -716,7 +713,6 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         limits = c(0.5, 1),
         expand = expansion(mult = 0.01)
     ) +
-    labs(tag = "B") +
     guides(
         color = guide_legend(
             nrow = 2, 
@@ -731,12 +727,7 @@ figure_pct_hom_destroy_gain <- sample_metrics |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
-        legend.position = "bottom",
-        
-        plot.tag = element_text(face = "bold", size = 14),
-        
-        # panel.grid.major.y = element_line(linetype = "solid", linewidth = 0.1),
-        # panel.grid.major.x = element_line(linetype = "solid", linewidth = 0.1)
+        legend.position = "bottom"
     )
 
 saveRDS(object = figure_pct_hom_destroy_gain, file = here("figures", "1kgp", "pct-hom_destroy_gain.rds"))
@@ -816,7 +807,6 @@ figure_het_retained_removed <- sample_metrics |>
         breaks = breaks_pretty(n = 4),
         expand = expansion(mult = 0.05)
     ) +
-    labs(tag = "C") +
     theme_classic() +
     guides(
         color = guide_legend(
@@ -832,9 +822,7 @@ figure_het_retained_removed <- sample_metrics |>
         
         legend.title = element_text(size = 16),
         legend.text = element_text(size = 14),
-        legend.position = "bottom",
-        
-        plot.tag = element_text(size = 14, face = "bold")
+        legend.position = "bottom"
     )
 
 saveRDS(object = figure_het_retained_removed, file = here("figures", "1kgp", "het-retained-masked-ratio.rds"))
@@ -1034,7 +1022,7 @@ list(
     as_raw_html()
 ```
 
-<div id="fyjvlusuxv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="ulavvonuio" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Group    | decile  |   n_cpgs | pct_of_cpgs |
@@ -1148,7 +1136,7 @@ totals |>
     as_raw_html()
 ```
 
-<div id="pmcxmonars" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="sqlukjhgza" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Desc.                   |    Count |
