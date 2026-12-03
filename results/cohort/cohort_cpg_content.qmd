@@ -4,6 +4,9 @@ format:
     gfm:
         output-file: README.md
         toc: true
+execute:
+    warning: false
+    message: false
 ---
 
 ```{r}
@@ -677,7 +680,9 @@ sample_metrics_copy |>
             starts_with("n_"),
             list(mean = mean, median = median)
         )
-    )
+    ) |>
+    gt() |>
+    as_raw_html()
 ```
 
 

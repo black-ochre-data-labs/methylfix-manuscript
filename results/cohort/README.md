@@ -91,17 +91,7 @@ df_cpg_all_samples <- list(
     reduce(inner_join) |>
     left_join(meta) |>
     dplyr::select(sample, superpopulation, dplyr::everything())
-```
 
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-
-``` r
 cpg_content_summarised <- df_cpg_all_samples |>
     summarise(
         across(
@@ -150,24 +140,7 @@ df_snp_counts <- read_table(
     ) |>
     distinct() |>
     pivot_wider(names_from = snp_type, values_from = count, names_prefix = "snp_")
-```
 
-    Warning: 6424 parsing failures.
-    row col  expected    actual                                                                                                                                                file
-      2  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
-      4  -- 3 columns 5 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
-      6  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
-      8  -- 3 columns 5 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
-     10  -- 3 columns 2 columns '/Users/alastairludington/Documents/tki/analysis/methylfix-manuscript/dataset/analyses/methylfix-1kgp-nygc/sample-snp-variant_counts-formatted.txt'
-    ... ... ......... ......... ...................................................................................................................................................
-    See problems(...) for more details.
-
-    Warning: There was 1 warning in `mutate()`.
-    ℹ In argument: `count = ifelse(is.na(X3), as.numeric(X2), X3)`.
-    Caused by warning in `ifelse()`:
-    ! NAs introduced by coercion
-
-``` r
 # Classification of SNPs
 df_snp_classification_label <- read_table(
     here("dataset", "analyses", "methylfix-1kgp-nygc", "sample-snp-het_variant_classifications-formatted.txt"),
@@ -182,12 +155,7 @@ df_snp_classification_label <- read_table(
 df_snp_all_samples <- inner_join(df_snp_counts, df_snp_classification_label) |>
     left_join(meta) |>
     dplyr::select(sample, superpopulation, dplyr::everything())
-```
 
-    Joining with `by = join_by(sample)`
-    Joining with `by = join_by(sample)`
-
-``` r
 df_snp_content_summarised <- df_snp_all_samples |>
      summarise(
          across(
@@ -207,11 +175,7 @@ df_snp_all_samples |> left_join(df_cpg_all_samples) |>
     write_csv(
         here("tables", "1kgp", "methylfix-snp_cpg_counts-all_samples.csv")
     )
-```
 
-    Joining with `by = join_by(sample, superpopulation)`
-
-``` r
 df_snp_content_summarised |>
     write_csv(
         here("tables", "1kgp", "methylfix-snp_content_summarised.csv")
@@ -346,17 +310,13 @@ cpgs_impacted_avg_stats <- meta |>
             .default = "Quantifiable CpGs absent from the reference"
         )
     )
-```
 
-    Joining with `by = join_by(sample, superpopulation)`
-
-``` r
 cpgs_impacted_avg_stats |>
     gt() |> 
     as_raw_html()
 ```
 
-<div id="nehngyknsz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="jbpaesyobq" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | measure | values | description |
@@ -395,9 +355,7 @@ Breaking things down by population.
     as_raw_html()
 ```
 
-    Joining with `by = join_by(sample, superpopulation)`
-
-<div id="wjeafxelpp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="fndmkbvgyt" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | superpopulation | n | n_impacted_mean | n_impacted_median | n_unquantifiable_mean | n_unquantifiable_median | n_quantifiable_absent_mean | n_quantifiable_absent_median | pct_impacted_mean | pct_impacted_median | pct_unquantifiable_mean | pct_unquantifiable_median | pct_quantifiable_absent_mean | pct_quantifiable_absent_median |
@@ -656,11 +614,7 @@ figure_three_cat <- sample_metrics |>
         
         plot.tag = element_text(face = "bold", size = 14),
     )
-```
 
-    Joining with `by = join_by(measure)`
-
-``` r
 saveRDS(object = figure_three_cat, file = here("figures", "1kgp", "percent-three_cartegories.rds"))
 ggsave(
     filename = here("figures", "1kgp", "percent-three_cartegories.pdf"),
@@ -698,14 +652,19 @@ sample_metrics_copy |>
             starts_with("n_"),
             list(mean = mean, median = median)
         )
-    )
+    ) |>
+    gt() |>
+    as_raw_html()
 ```
 
-    # A tibble: 1 × 5
-          n n_hom_created_mean n_hom_created_median n_hom_destroyed_mean
-      <int>              <dbl>                <dbl>                <dbl>
-    1  3202            225458.              224010.              197570.
-    # ℹ 1 more variable: n_hom_destroyed_median <dbl>
+<div id="bgkhbctqey" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  &#10;  
+
+| n | n_hom_created_mean | n_hom_created_median | n_hom_destroyed_mean | n_hom_destroyed_median |
+|---:|---:|---:|---:|---:|
+| 3202 | 225457.7 | 224009.5 | 197570.3 | 194902.5 |
+
+</div>
 
 The x-axis shows the percentage of CpGs destroyed per-sample, with the
 y-axis showing the percentage of gained CpGs.
@@ -990,11 +949,6 @@ n_ref_cpgs_shared_by_all <- sites |>
     inner_join(hg38_cpgs) |>
     filter(count == NIND) |>
     nrow() 
-```
-
-    Joining with `by = join_by(chrom, start)`
-
-``` r
 n_ref_cpgs_variable <- nrow(hg38_cpgs) - n_ref_cpgs_shared_by_all
 
 pct_ref_cpgs_shared_by_all <- n_ref_cpgs_shared_by_all / REF_CPG * 100
@@ -1051,11 +1005,7 @@ df_variable_cpg_deciles_1kgp |>
 # Number of de novo CpGs not observed in Hg38
 df_de_novo_cpg_1kgp <- sites |>
     anti_join(hg38_cpgs)
-```
 
-    Joining with `by = join_by(chrom, start)`
-
-``` r
 df_de_novo_cpg_deciles_1kgp <- df_de_novo_cpg_1kgp |>
   mutate(
     decile = cut(
@@ -1084,7 +1034,7 @@ list(
     as_raw_html()
 ```
 
-<div id="vbxfliwyve" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="fyjvlusuxv" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Group    | decile  |   n_cpgs | pct_of_cpgs |
@@ -1198,7 +1148,7 @@ totals |>
     as_raw_html()
 ```
 
-<div id="ywhoaocttg" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="pmcxmonars" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
   &#10;  
 
 | Desc.                   |    Count |
