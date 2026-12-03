@@ -4,12 +4,14 @@ format:
     gfm:
         output-file: README.md
         toc: true
+execute:
+    warning: false
+    message: false
 ---
 
 ```{r setup}
 #| include: FALSE
 #| warnings: FALSE
-
 suppressPackageStartupMessages({
     library(tidyverse)
     library(fs)

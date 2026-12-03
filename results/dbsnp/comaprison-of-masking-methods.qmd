@@ -43,7 +43,7 @@ required_columns <- c(
 
 count_columns <- required_columns[3:6]
 dataset_levels <- c("strict", "relaxed")
-pop_order # population_levels <- c("AFR", "AMR", "EAS", "EUR", "SAS", "EUR,AFR", "all")
+# pop_order # population_levels <- c("AFR", "AMR", "EAS", "EUR", "SAS", "EUR,AFR", "all")
 
 raw <- read_csv(input_path, show_col_types = FALSE)
 
@@ -250,8 +250,8 @@ between methylfix and dbSNP approaches.
 > NOTE: These are GRCh38 refernce CpGs we're comparing here - 27,660,298 CpGs
 
 ```{r}
-#| fig-height: 12
-#| fig-width: 10
+#| fig-height: 6
+#| fig-width: 8
 #| dpi: 600
 # Cohort medians use all 3,202 samples. The plotted points are the 3,201
 # samples in the five standard superpopulations.
@@ -414,8 +414,8 @@ Important to note that the 'confounding' and 'non-confounding' labels used here
 are derived from methylfix.
 
 ```{r}
-#| fig-height: 12
-#| fig-width: 10
+#| fig-height: 8
+#| fig-width: 8
 #| dpi: 600
 mask_limits <- c(80, 100)
 

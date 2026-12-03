@@ -1,16 +1,12 @@
 # CpG extraction comparison
 
-``` r
-suppressPackageStartupMessages({
-    library(here)
-    library(tidyverse)
-    library(scales)
-    library(ggh4x)
-    library(patchwork)
-})
 
-source(here("scripts", "context.R"))
-```
+- [Commonality between dbSNP and methylfix
+  masking](#commonality-between-dbsnp-and-methylfix-masking)
+- [Difference in CpGs retained by methylfix and
+  dbSNP](#difference-in-cpgs-retained-by-methylfix-and-dbsnp)
+- [dbSNP masking effect at heterozygous
+  CpGs](#dbsnp-masking-effect-at-heterozygous-cpgs)
 
 Summarise the per-sample comparison between a static dbSNP mask and the
 methylfix strict and relaxed reference-CpG sets.
@@ -28,12 +24,8 @@ required_columns <- c(
 
 count_columns <- required_columns[3:6]
 dataset_levels <- c("strict", "relaxed")
-pop_order # population_levels <- c("AFR", "AMR", "EAS", "EUR", "SAS", "EUR,AFR", "all")
-```
+# pop_order # population_levels <- c("AFR", "AMR", "EAS", "EUR", "SAS", "EUR,AFR", "all")
 
-    [1] "AFR"     "AMR"     "EAS"     "EUR"     "SAS"     "EUR,AFR" "all"    
-
-``` r
 raw <- read_csv(input_path, show_col_types = FALSE)
 
 ref_totals <- raw |>
@@ -216,21 +208,40 @@ het_medians <- het_metrics |>
     summarise(across(-c(sample, superpopulation), ~ median(.x, na.rm = TRUE)))
 ```
 
+## Commonality between dbSNP and methylfix masking
+
+To begin with we’ll look at how much the two approaches agree. We expect
+a considerable amount of overlap as most CpGs are invariant.
+
+``` r
+pct_shared_db_mf <- metrics |> 
+    select(both_retained_relaxed, both_excluded_relaxed, n_reference) |> 
+    mutate(pct = (both_retained_relaxed + both_excluded_relaxed) / n_reference * 100) |> 
+    pull(pct) |> 
+    median()
+```
+
+Around 94% of CpGs agree between the two masks. Again, most of these are
+invariant.
+
+## Difference in CpGs retained by methylfix and dbSNP
+
+First thing, the dbSNP approach masks 2,102,396 from every 1KGP sample,
+regardless of whether they carry the SNP or not.
+
 The figure below illustrates the difference in CpG content retained
 and/or dropped between methylfix and dbSNP approaches.
 
-Methylfix retains a significantly larger number of CpGs, primarily
-because they are CpGs unique to the individuals that dbSNP misses.
-Conversely, the dbSNP mask retains a significantly smaller portion of
-CpGs that are removed by methylfix. These are likely problematic CpGs
-(impacted by genetic variation) that are missed by dbSNP as the
-dbSNP-mask isn’t sample aware.
+> NOTE: These are GRCh38 refernce CpGs we’re comparing here - 27,660,298
+> CpGs
 
 ``` r
 # Cohort medians use all 3,202 samples. The plotted points are the 3,201
 # samples in the five standard superpopulations.
 medians <- metrics |>
-    summarise(across(all_of(c("methylfix_only_relaxed", "dbsnp_only_relaxed")), ~ median(.x, na.rm = TRUE))) |>
+    summarise(
+        across(all_of(c("methylfix_only_relaxed", "dbsnp_only_relaxed")), median)
+    ) |>
     pivot_longer(everything(), names_to = "direction", values_to = "median_n")
 
 disagreement <- metrics |>
@@ -251,11 +262,7 @@ disagreement <- metrics |>
         superpopulation = factor(superpopulation, levels = pop_levels),
         header = forcats::fct_inorder(header)
     )
-```
 
-    Joining with `by = join_by(direction)`
-
-``` r
 figure_keep_drop_mf_dbSNP <- disagreement |>
     ggplot(
         aes(
@@ -355,7 +362,35 @@ ggsave(
 figure_keep_drop_mf_dbSNP
 ```
 
-![](comaprison-of-masking-methods_files/figure-commonmark/unnamed-chunk-4-1.png)
+![](comaprison-of-masking-methods_files/figure-commonmark/unnamed-chunk-5-1.png)
+
+We can observe that the number of CpGs retained between methods is
+asymmetrical.
+
+``` r
+medians |>
+    gt() |>
+    as_raw_html()
+```
+
+<div id="ngpqumfwal" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  &#10;  
+
+| direction              | median_n |
+|:-----------------------|---------:|
+| methylfix_only_relaxed |  1616588 |
+| dbsnp_only_relaxed     |    40608 |
+
+</div>
+
+Of that ~1.6m CpGs, the majority are homozygous, with only 23,311 being
+heterozygous.
+
+The dbSNP mask retains only ~40K CpGs that are not in the methylfix
+mask. Over half of these are CpGs classified as confounding
+heterozygotes by methylfix (26,987).
+
+## dbSNP masking effect at heterozygous CpGs
 
 This figure shows the percentage of **reference** heterozygous CpGs -
 both confounding and non-confounding - that are masked by *dbSNP*. The
@@ -456,4 +491,4 @@ ggsave(
 figure_pct_hets_masked_dbSNP
 ```
 
-![](comaprison-of-masking-methods_files/figure-commonmark/unnamed-chunk-5-1.png)
+![](comaprison-of-masking-methods_files/figure-commonmark/unnamed-chunk-7-1.png)
