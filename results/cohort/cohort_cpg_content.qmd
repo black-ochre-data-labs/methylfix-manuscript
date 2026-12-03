@@ -251,6 +251,12 @@ different counts together to obtain different measures of CpG activity etc...
 
 e.g. sum all hom-create, and het denovo per-sample to get 'created' CpGs.
 
+> NOTE: The counts below are estimated directly from the methylfix output.
+and represent the end state. Numbers reported below *may* differ to the values
+above slightly - e.g `n_hom_created` can differ if a homozygous SNP is adjacent
+to a heterozygous SNP. The homozygous SNP creates the CpG, the heterozygous SNP
+changes its status.
+
 ```{r}
 path_nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
 path_outdir <- here("results", "cohort", "tables")
@@ -338,7 +344,54 @@ sample_metrics <- summary |>
         # New addition
         n_ref_unquantifiable = n_hom_destroyed + n_ref_unquant_annotated,
     ) |>
-    left_join(meta, by = "sample")
+    left_join(meta, by = "sample") |>
+    arrange(sample)
+```
+
+Below we calculate some means/medians for the manuscript and to accompany the 
+figure below.
+
+```{r}
+cpgs_impacted_avg_stats <- meta |>
+    left_join(sample_metrics) |>
+    select(sample, superpopulation, n_impacted, n_unquantifiable, n_quantifiable_absent, n_ref_quant_het) |>
+    summarise(across(starts_with("n_"), list(mean = mean, median = median))) |>
+    pivot_longer(names_to = "measure", values_to = "values", everything()) |>
+    mutate(
+        description = case_when(
+            str_detect(measure, "impacted") ~ "Total impacted CpGs",
+            str_detect(measure, "unquantifiable") ~ "Unquantifiable CpGs",
+            str_detect(measure, "ref") ~ "Quantifiable heterozygous reference CpGs",
+            .default = "Quantifiable CpGs absent from the reference"
+        )
+    )
+
+cpgs_impacted_avg_stats |>
+    gt() |> 
+    as_raw_html()
+```
+
+Breaking things down by population.
+
+```{r}
+ meta |>
+    left_join(sample_metrics) |>
+    select(
+        sample, superpopulation, 
+        n_impacted, pct_impacted,
+        n_unquantifiable, pct_unquantifiable,
+        n_quantifiable_absent, pct_quantifiable_absent
+    ) |>
+    summarise(
+    n = n(),
+    across(
+      starts_with(c("n_", "pct_")),
+      list(mean = mean, median = median)
+    ),
+    .by = superpopulation
+  ) |>
+    gt() |> 
+    as_raw_html()
 ```
 
 The figure below shows the percentage of CpGs that are impacted by genetic variants.
@@ -487,7 +540,8 @@ Below we make the facets for the main-text figure.
 # USED BY FUNCTION 'cohort_median()'. Lazy, but can't be bothered changing right now
 cohort <- population_summary |> filter(superpopulation == "all")
 
-dat <- sample_metrics |>
+sample_metrics_copy <- sample_metrics # keeping this so I can calculate some cohort medians below
+sample_metrics <- sample_metrics |>
     filter(superpopulation %in% pop_levels) |> # drop one individual
     mutate(superpopulation = factor(superpopulation, levels = pop_levels))
 
@@ -514,7 +568,7 @@ unquantifiable CpGs and quantifiable yet absent CpGs (relative to hg38).
 #| fig-height: 12
 #| fig-width: 10
 #| dpi: 600
-figure_three_cat <- dat |>
+figure_three_cat <- sample_metrics |>
     select(
         sample,
         superpopulation,
@@ -612,7 +666,22 @@ figure_three_cat
 ```
 
 The next figure **explores homozygous variants** and their impact on CpG destruction
-and gain. The x-axis shows the percentage of CpGs destroyed per-sample, with the
+and gain. 
+
+```{r}
+sample_metrics_copy |>
+    select(sample, superpopulation, n_hom_created, n_hom_destroyed) |>
+    summarise(
+        n = n(),
+        across(
+            starts_with("n_"),
+            list(mean = mean, median = median)
+        )
+    )
+```
+
+
+The x-axis shows the percentage of CpGs destroyed per-sample, with the
 y-axis showing the percentage of gained CpGs.
 
 This checks if the same individuals that are having a lot of CpGs destroyed also
@@ -624,11 +693,11 @@ CpGs, with the opposite true for below the line.
 #| fig-width: 10
 #| dpi: 600
 hom_limits <- range(
-    dat$pct_hom_created,
-    dat$pct_hom_destroyed
+    sample_metrics$pct_hom_created,
+    sample_metrics$pct_hom_destroyed
 )
 
-figure_pct_hom_destroy_gain <- dat |>
+figure_pct_hom_destroy_gain <- sample_metrics |>
     ggplot() +
     geom_abline(
         slope = 1,
@@ -729,7 +798,7 @@ removed / retained heterozygous CpGs that deviates from the cohort average.
 # Ratio between confounding hets and non-confounding hets
 fold <- cohort_median("n_het_confounding") / cohort_median("n_kept_hets")
 
-figure_het_retained_removed <- dat |>
+figure_het_retained_removed <- sample_metrics |>
     ggplot() +
     geom_abline(
         slope = fold,
@@ -843,12 +912,14 @@ label_spectrum <- function(df, column, label) {
 nygc <- here("dataset", "analyses", "methylfix-1kgp-nygc")
 out_dir <- here("results", "cohort", "tables")
 
+
 hg38_cpgs <- read_tsv(
     here("dataset", "1kGP_NYGC_highCov", "GRCh38_full_analysis_set_plus_decoy_hla.cpg.bed.gz"),
     col_names = c("chrom", "start", "end"),
     show_col_types = FALSE,
     num_threads = 4
-)
+) |>
+    filter(chrom %in% paste0("chr", 1:22))
 
 sites <- vroom::vroom(
     file.path(nygc, "1kgp_cpgset.tsv.gz"),
@@ -885,13 +956,22 @@ lost <- vroom::vroom(
 
 Obtain some cohort statistics/counts.
 
-- Deciles
-    - All observed CpGs
-    - Variable CpGs (including GRCh38)
-    - De novo only
-- GRCh38 reference CpG statistics - easy number to anchor on
-    - Number of CpGs shared by the whole cohort
-    - Number of CpGs where at least one individual is missing the CpG
+```{r}
+# % of reference CpGs that are shared by all participants
+n_ref_cpgs_shared_by_all <- sites |>
+    inner_join(hg38_cpgs) |>
+    filter(count == NIND) |>
+    nrow() 
+n_ref_cpgs_variable <- nrow(hg38_cpgs) - n_ref_cpgs_shared_by_all
+
+pct_ref_cpgs_shared_by_all <- n_ref_cpgs_shared_by_all / REF_CPG * 100
+
+# % of reference CpGs where at least one participant is missing it
+pct_ref_missing_at_least_one <- 100 - pct_ref_cpgs_shared_by_all
+```
+
+GRCh38 reference CpGs shared by all 3,202: `r format(n_ref_cpgs_shared_by_all, big.mark = ",")` (`r signif(pct_ref_cpgs_shared_by_all, 3)`%)
+GRCh38 reference CpGs **not** shared by all 3,202: `r format(n_ref_cpgs_variable, big.mark = ",")` (`r signif(pct_ref_missing_at_least_one, 3)`%)
 
 ```{r}
 # All CpGs: Deciles
@@ -912,15 +992,6 @@ df_cpg_deciles_1kgp |>
     write_csv(
         here("tables", "1kgp", "deciles_all_observed_cpgs.csv")
     )
-
-# % of reference CpGs that are shared by all participants
-pct_ref_cpgs_shared_by_all <- sites |>
-    inner_join(hg38_cpgs) |>
-    filter(count == NIND) |>
-    nrow() / REF_CPG * 100
-
-# % of reference CpGs where at least one participant is missing it
-pct_ref_missing_at_least_one <- 100 - pct_ref_cpgs_shared_by_all
 
 # Number of variable Cpgs (GRCh38 and de novo)
 df_variable_cpg_1kgp <- sites |>
@@ -965,8 +1036,16 @@ df_de_novo_cpg_deciles_1kgp |>
     write_csv(
         here("tables", "1kgp", "deciles_denovo_cpgs_only.csv")
     )
-```
 
+list(
+    df_cpg_deciles_1kgp |> mutate(Group = "All", .before = decile), 
+    df_variable_cpg_deciles_1kgp |> mutate(Group = "Variable", .before = decile), 
+    df_de_novo_cpg_deciles_1kgp |> mutate(Group = "De novo", .before = decile)
+) |>
+    list_rbind() |>
+    gt() |>
+    as_raw_html()
+```
 
 Filter the aggregate table for CpG subsets for plotting.
 
@@ -990,11 +1069,11 @@ n_created_in_every <- created |> filter(count == NIND) |> pull(n_sites)
 Next we form the subsets.
 
 ```{r}
-# Cohort level de novo CpGs where at least one individual is homozygous
+# Cohort level de novo CpGs where **at least one individual is homozygous**
 n_hom_created_sites <- sites |> filter(de_novo == count, hom > 0) |> nrow()
 
 # CpGs where at least one individual is confounding
-n_confounding_sites <- sum(sites$confounding > 0) # quicker
+n_confounding_sites <- sum(sites$confounding > 0)
 
 # CpGs where at least one individual is non-confounding
 n_non_confounding_sites <- sum(sites$non_confounding > 0)
@@ -1036,15 +1115,19 @@ totals <- tibble(
     n_both_labels = n_both_labels,
     n_ambiguous_sites = n_ambiguous_sites,
     max_lost_count = max(lost$count)
-)
+) |>
+    pivot_longer(names_to = "Desc.", values_to = "Count", everything())
+
+totals |>
+    gt() |>
+    as_raw_html()
 ```
 
 Finally, we create the linkage table (`tribble`) to join against `totals` and
 `medians`. The totals and medians here represent two different measures:
 
 - Medians contains the median value for a range of measures across the cohort
-- The values in totals represent the "union" - in the mathematical sense - of
-the desired measures
+- The values in totals represent the "union"of the desired measures
 
 What we're interested in showing here is how the average sample (median) stacks
 up against the union count of the total dataset. Precisely, we can see if median
